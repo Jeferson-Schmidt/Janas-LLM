@@ -51,9 +51,23 @@ app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
 # Autenticação
 # --------------------------------------------------------------------------
 
+_LOCAIS = {"127.0.0.1", "::1"}
+
+
 def _ip(request: Request) -> str:
-    # Pelo túnel do cloudflared o IP real vem neste cabeçalho.
-    return request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "?")
+    """IP de quem acessa, usado no bloqueio por tentativas erradas.
+
+    Pelo túnel (Tailscale ou cloudflared, rodando neste PC) a conexão chega de
+    127.0.0.1 e o IP real vem num cabeçalho. Os cabeçalhos só valem para
+    conexões locais: com -Lan, outro aparelho poderia inventá-los.
+    """
+    direto = request.client.host if request.client else "?"
+    if direto not in _LOCAIS:
+        return direto
+    # No X-Forwarded-For, o último IP é o que o túnel acrescentou; os anteriores
+    # vêm do próprio cliente e podem ser falsos.
+    encaminhado = request.headers.get("x-forwarded-for", "").split(",")[-1].strip()
+    return request.headers.get("cf-connecting-ip") or encaminhado or direto
 
 
 def _bloqueado(ip: str) -> bool:
@@ -236,8 +250,8 @@ async def chat(request: Request):
             try:
                 evento = await asyncio.wait_for(fila.get(), timeout=15)
             except asyncio.TimeoutError:
-                # Mantém a conexão viva durante prompts longos (o túnel do
-                # cloudflared derruba conexões paradas por ~100 s).
+                # Mantém a conexão viva durante prompts longos (túneis e
+                # proxies derrubam conexões paradas; o cloudflared, em ~100 s).
                 yield ": ping\n\n"
                 continue
             if evento is None:
@@ -255,7 +269,8 @@ def main() -> None:
     print(f"janas-server esperado em {config.JANAS_BASE_URL}")
     print(f"Token de acesso: {ACCESS_TOKEN}")
     print(f"Link direto (local): http://127.0.0.1:{config.AGENT_PORT}/?token={ACCESS_TOKEN}")
-    print("Pelo túnel: https://<seu-endereço>.trycloudflare.com/?token=<token acima>\n")
+    print("Acesso externo: .\\scripts\\tunnel-tailscale.ps1 (na raiz do projeto) mostra o endereço fixo;")
+    print("abra esse endereço com ?token=<token acima> no fim.\n")
     uvicorn.run(app, host=config.AGENT_HOST, port=config.AGENT_PORT, log_level="warning")
 
 

@@ -52,7 +52,7 @@ O Python do sistema não é alterado, e apagar a pasta `.venv` remove tudo. Para
 ```
 [Terminal 1] janas-server   127.0.0.1:8080   o modelo (só neste PC, sem senha)
 [Terminal 2] agente v2      127.0.0.1:8090   interface web, com token
-[Terminal 3] cloudflared    túnel para a 8090 (opcional, acesso pela internet)
+Tailscale                   endereço fixo para a 8090 (opcional, configurado uma vez)
 ```
 
 **Terminal 1**: o janas-server, a partir da raiz do repositório:
@@ -84,19 +84,20 @@ Parâmetros de `run-agent-web.ps1`:
 |---|---|---|
 | `-Port` | 8090 | porta da interface web |
 | `-BaseUrl` | `http://127.0.0.1:8080/v1` | endereço do janas-server; troque se ele roda em outra porta ou em outro PC |
-| `-Lan` | desligado | escuta em `0.0.0.0` para acesso direto pela rede local (não é preciso para o cloudflared) |
+| `-Lan` | desligado | escuta em `0.0.0.0` para acesso direto pela rede local (não é preciso para o Tailscale) |
 
 O `run-agent.ps1` aceita `-BaseUrl`.
 
-**Terminal 3** (opcional): acesso pela internet com o [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/). Baixe o `cloudflared.exe`, coloque-o na raiz do repositório (ele está no `.gitignore`) e rode:
+**Acesso externo** (opcional): com o [Tailscale](https://tailscale.com/download/windows) instalado e conectado, rode uma vez, na raiz do repositório:
 
 ```powershell
-.\cloudflared.exe tunnel --url http://127.0.0.1:8090
+.\scripts\tunnel-tailscale.ps1            # só aparelhos da sua conta do Tailscale
+.\scripts\tunnel-tailscale.ps1 -Publico   # aberto na internet (Funnel)
 ```
 
-Ele mostra um endereço `https://xxxx.trycloudflare.com`. Abra `https://xxxx.trycloudflare.com/?token=SEU_TOKEN` no celular ou em outro PC. O endereço muda toda vez que o túnel é reiniciado, e o acesso dura enquanto essa janela estiver aberta.
+Ele mostra um endereço fixo, `https://<nome-do-pc>.<sua-tailnet>.ts.net`. Abra-o com `?token=SEU_TOKEN` no fim, no celular ou em outro PC. O endereço não muda e volta sozinho depois de reiniciar o PC. Preparação e detalhes no [README principal](../README.md#acesso-externo-tailscale).
 
-> **Não aponte o túnel para a porta 8080.** O janas-server não pede senha: qualquer pessoa com o endereço usaria o modelo e a API inteira. O agente (8090) é que tem o token.
+> **Não publique a porta 8080.** O janas-server não pede senha: qualquer pessoa com o endereço usaria o modelo e a API inteira. O agente (8090) é que tem o token.
 
 ## No VS Code, com o Cline (sem custo)
 
@@ -217,6 +218,8 @@ Exemplo do que o script gera (os caminhos serão os da sua máquina):
 | `web_research` | `query` (consulta de busca), `pergunta` (opcional: a pergunta do usuário, usada para escolher e resumir o que importa) | busca, lê as 3 páginas mais relevantes (estáticas ou com JavaScript, pelo Chromium), filtra os trechos e devolve um resumo com as fontes. Leva 1-2 minutos em CPU. |
 | `medir_velocidade` | `prompt`, `execucoes` (1-5, padrão 3), `max_tokens` (32-512, padrão 256), `ampliar_leitura` (padrão desligado) | mede a velocidade do modelo carregado: **mínimo e máximo** de leitura (prompt) e de escrita (geração, em janelas de 1 s), mais o tempo até o 1º token. Envia o `prompt` ao janas-server `execucoes` vezes, cada uma com um identificador único para não medir o cache. Mostra também a configuração do servidor (cache de especialistas, GPU). Só é usada quando você pede explicitamente, por exemplo: "teste a velocidade em tokens por segundo usando este prompt, máximo e mínimo de leitura e escrita". Leva 1-2 minutos. |
 | `fetch_url` | `url`, `pergunta` (opcional) | abre exatamente aquele endereço. Links de arquivo do GitHub viram o arquivo cru; páginas grandes são reduzidas aos trechos mais relevantes (`FETCH_URL_MAX_CHARS`). Leva menos de 1 s para baixar. |
+| `debater` | `problema`, `contexto` (opcional: código, requisitos), `max_rodadas` (1-5, padrão 3) | três agentes no modelo local debatem até um acordo: o **proponente** propõe, o **crítico** aponta fraquezas ([grave]/[moderada]/[menor]) e o **juiz** decide em JSON se aprova (nota ≥ 8 e nada grave em aberto) ou manda revisar, dizendo o que corrigir. Devolve a solução final, o parecer do juiz e o resumo de cada rodada. Sem acordo no limite, devolve a proposta de maior nota e os pontos em aberto. Cada rodada são 3 chamadas ao modelo: alguns minutos por rodada. Teste sem o Cline: `.\.venv\Scripts\python.exe debate.py --rodadas 2 "problema"`. |
+| `buscar_documentos` | `consulta` | busca nos documentos indexados (veja "Documentos (RAG)") e devolve os 6 trechos mais parecidos, com arquivo e página ou linhas. Precisa do janas-server com `-Embeddings`. |
 
 Variáveis de ambiente (no `"env"` da configuração):
 
@@ -238,6 +241,8 @@ Outros comportamentos:
 - **Mesmas regras do agente:** bloqueio de endereços internos, cache de 1 h, conteúdo de sites marcado como dado e não como instrução. Os valores de [config.py](config.py) (páginas por pesquisa, tamanhos, timeouts) valem aqui também.
 - **Andamento:** cada etapa ("Buscando...", "[1] python.org...") é enviada ao Cline como notificação de progresso.
 - **Estatísticas:** os resumos feitos pelo Cline entram no painel "Desempenho por modelo" da interface web (mesmo `.stats.json`).
+- **Qualidade do debate depende do modelo:** com o 35B, 4 debates de teste (backup de PostgreSQL em Docker) rodaram 3 rodadas em ~5 min cada, mas não chegaram a acordo (nota 6/10): o crítico sempre acha algo novo e o juiz às vezes aceita críticas factualmente erradas. O debate guarda as correções exigidas e as críticas rejeitadas de todas as rodadas, para o proponente não desfazer correções e o juiz não mudar de ideia. Sem acordo, o resultado ainda é útil: a melhor proposta e a lista de pontos em aberto. Para decisões importantes, use o 80B.
+- **Timeout:** o `debater` pode passar de 10 minutos no 80B. O `configurar-cline.ps1` gera `"timeout": 1800` (30 min); quem já tinha colado a configuração antiga (300) precisa mudar esse valor no `cline_mcp_settings.json`. Pesos e limites do debate ficam em [config.py](config.py), seção "Debate entre agentes".
 - **Mudanças no código** só valem depois de reiniciar o servidor no Cline: na tela de MCP Servers (Customize, ou `Ctrl+Shift+P` → MCP Servers), botão de reiniciar ao lado de **janas-pesquisa**, ou desligue e ligue o servidor. Também funciona salvar de novo o `cline_mcp_settings.json`. Não é preciso fechar o VS Code nem o janas-server.
 - **Teste sem o Cline:** `.\.venv\Scripts\python.exe mcp_server.py` deve ficar parado, esperando mensagens na entrada. É o comportamento certo de um servidor stdio; encerre com Ctrl+C.
 - **Outros clientes:** o mesmo servidor funciona no Continue, no Roo Code e no Claude Code, com o mesmo `command` e `args`.
@@ -248,6 +253,38 @@ Outros comportamentos:
 - **As mensagens seguintes são bem mais rápidas.** O janas-server guarda o início da conversa em cache (inclusive em disco, entre reinícios).
 - **O contexto enche mais cedo.** Esse prompt ocupa parte dos 65 mil tokens, então tarefas longas enchem o contexto antes que no chat do agente.
 - **Cache de especialistas pequeno deixa tudo lento.** O tamanho aparece na descrição do modelo, no início do janas-server (ex.: "expert cache 1.0 GiB"). Ele é calculado pela RAM livre na partida, então inicie o janas-server com poucos programas abertos, ou fixe o tamanho com `-Cache` (ex.: `.\scripts\run-chat-web.ps1 -Model qwen3-next-80b-a3b-q -Cache 10`). O script valida o valor contra a memória disponível; veja "Cache de especialistas" no [README principal](../README.md). No Qwen3-Next-80B, o autor do Janas mede com 12-16 GiB de cache.
+
+## Documentos (RAG)
+
+O agente e o Cline (pelo MCP) podem responder com base nos seus arquivos: PDF, Word (`.docx`), texto e Markdown, e código-fonte. Os arquivos são divididos em trechos, cada trecho vira um vetor (embedding) no próprio janas-server, e os vetores ficam num banco Chroma local, em `AgenteV2\.rag`. Nada sai do computador.
+
+1. **Inicie o janas-server com o modelo de embeddings** (uma vez: `.\bin\janas\janas-get.exe qwen3-embedding-0.6b --dir .\models`):
+   ```powershell
+   .\scripts\run-chat-web.ps1 -Model qwen3-next-80b-a3b-q -Embeddings
+   ```
+   O Qwen3-Embedding-0.6B ocupa ~2 GiB a mais. Com `-Cache`, o script já desconta essa memória do máximo permitido.
+2. **Indexe arquivos ou pastas:**
+   ```powershell
+   .\AgenteV2\rag.ps1 indexar "C:\Users\Eu\Documents\Contratos"
+   .\AgenteV2\rag.ps1 listar
+   .\AgenteV2\rag.ps1 perguntar "qual o prazo de rescisão?"   # resposta do modelo, com fontes
+   .\AgenteV2\rag.ps1 buscar "prazo de rescisão"              # só os trechos, sem modelo
+   .\AgenteV2\rag.ps1 remover "C:\Users\Eu\Documents\Contratos"
+   ```
+3. **Pergunte normalmente.** Quando a pergunta for sobre os seus documentos, o modelo chama `buscar_documentos` e cita o arquivo de cada informação. Se ele não chamar sozinho, peça: "procure nos meus documentos...".
+
+Detalhes:
+
+- **Contexto de cada resultado:** o trecho encontrado vem com o trecho anterior e o seguinte do mesmo arquivo (`RAG_NEIGHBORS`), costurados sem repetir a sobreposição; trechos vizinhos viram um bloco só. Assim o modelo lê a seção inteira, não um pedaço cortado. O total por busca é limitado a ~24 mil caracteres (`RAG_MAX_CONTEXT_CHARS`).
+- **Seções:** no Markdown (`#`) e no Word (estilos de título), cada trecho guarda o título da sua seção, que entra no embedding e na citação ("manual.md, seção: 2. Manutenção").
+- **Resultados fracos são descartados:** blocos com similaridade menor que a do melhor menos 0,20 (`RAG_MAX_GAP`) ou abaixo de 0,30 (`RAG_MIN_SIMILARITY`) ficam de fora.
+- **Reindexar é incremental:** só os arquivos que mudaram (pelo SHA-256) são processados de novo; `--forcar` refaz todos. Quando a divisão em trechos muda numa versão nova do `rag.py` (`INDEX_VERSION`), os arquivos antigos são refeitos sozinhos na próxima indexação. Arquivos apagados do disco continuam no índice até o `remover`.
+- **Ficam de fora:** `.git`, `.venv`, `node_modules`, `bin`, `obj`, `dist`, `build`, as pastas `downloads` e `models` deste projeto quando se indexa uma pasta acima delas (indicar diretamente uma pasta dentro delas funciona), e arquivos acima de 50 MB.
+- **Caminho com barra no fim** (`"D:\pasta\"`) funciona: o `rag.ps1` tira a barra, que no Windows transformaria a aspa final em parte do caminho.
+- **PDF escaneado** (só imagem) não tem texto e entra vazio. Seria preciso OCR antes.
+- **Trocar de modelo de embeddings** exige apagar `AgenteV2\.rag` e indexar de novo: vetores de modelos diferentes não se comparam.
+- **O servidor atende um pedido por vez:** indexar muitos arquivos enquanto você conversa deixa as respostas na fila.
+- **Ajustes** em [config.py](config.py), seção "Documentos do usuário": tamanho dos trechos (`RAG_CHUNK_CHARS`), quantos trechos por busca (`RAG_TOP_K`) etc.
 
 ## Token de acesso
 

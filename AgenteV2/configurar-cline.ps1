@@ -5,7 +5,7 @@
 
 .DESCRIPTION
     Gera, com os caminhos desta maquina:
-      1. o bloco do servidor MCP "janas-pesquisa" (web_research e fetch_url),
+      1. o bloco do servidor MCP "janas-pesquisa" (web_research, fetch_url, buscar_documentos e debater),
          para colar no cline_mcp_settings.json;
       2. os valores do provedor "OpenAI Compatible" apontando para o janas-server.
 
@@ -42,8 +42,9 @@ $config = [ordered]@{
                 JANAS_MCP_SUMMARIZE = $(if ($NoSummarize) { 'off' } else { 'on' })
             }
             disabled    = $false
-            # Uma pesquisa leva 1-2 minutos em CPU; o padrao do Cline (60 s) corta antes.
-            timeout     = 300
+            # Uma pesquisa leva 1-2 minutos em CPU; o padrao do Cline (60 s) corta
+            # antes. O debater faz ate 15 chamadas ao modelo (~1 min cada no 80B).
+            timeout     = 1800
             autoApprove = @()
         }
     }

@@ -12,6 +12,10 @@ param(
     # para os outros programas. Com um valor, o cache fica fixo nesse tamanho.
     [ValidateRange(0, 1024)]
     [double]$Cache = 0,
+    # Carrega tambem o modelo de embeddings (models\qwen3-embedding*.jns) e
+    # liga /v1/embeddings, usado pelo RAG do AgenteV2 (rag.ps1 e a ferramenta
+    # buscar_documentos). Ocupa ~2 GiB a mais de memoria.
+    [switch]$Embeddings,
     # Mostra o comando e os limites de memoria sem iniciar o servidor.
     [switch]$DryRun
 )
@@ -38,12 +42,26 @@ $modelFile = Get-ChildItem -LiteralPath $modelDirectory -Filter "$Model*.jns" -F
 $previousModels = $env:JANAS_MODELS
 $previousGpu = $env:JANAS_GPU
 $previousGpuDevice = $env:JANAS_GPU_DEVICE
+$previousCacheHome = $env:XDG_CACHE_HOME
+# Cache do Janas (conversas guardadas pelo --keep-disk, ate 8 GiB por modelo,
+# perfil dos especialistas, tuning) fora do C:, que tem pouco espaco. Sem isso
+# ia para %LOCALAPPDATA%\janas. Vale so para o servidor iniciado aqui.
+$cacheDirectory = Join-Path $projectRoot 'cache'
 
 if (-not (Test-Path -LiteralPath $serverExecutable)) {
     throw 'janas-server nao encontrado. Execute primeiro .\scripts\install-janas.ps1.'
 }
 if (-not $modelFile) {
     throw "Modelo $Model nao encontrado em models/. Baixe-o primeiro com janas-get.exe."
+}
+$embeddingFile = $null
+if ($Embeddings) {
+    $embeddingFile = Get-ChildItem -LiteralPath $modelDirectory -Filter 'qwen3-embedding*.jns' -File -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $embeddingFile) {
+        throw 'Modelo de embeddings nao encontrado em models/. Baixe-o com: .\bin\janas\janas-get.exe qwen3-embedding-0.6b --dir .\models'
+    }
+    # O modelo de embeddings ocupa memoria fora do cache de especialistas.
+    $CacheSafetyMarginGiB += 2
 }
 
 function Get-CacheLimit {
@@ -89,9 +107,12 @@ if ($Cache -gt 0) {
 }
 
 $env:JANAS_MODELS = $modelDirectory
+New-Item -ItemType Directory -Force -Path $cacheDirectory | Out-Null
+$env:XDG_CACHE_HOME = $cacheDirectory
 
 try {
     Write-Host "Janas Chat Web ($Model, contexto $Context): http://127.0.0.1:8080/test"
+    Write-Host "Cache do Janas (conversas guardadas, perfil dos especialistas): $cacheDirectory\janas"
     $serverArguments = @($modelFile.FullName, '--host', '127.0.0.1', '--port', '8080', '--test', '--ctx', "$Context", '--reserve', '8', '--no-mcp', '--no-store')
     if ($Cache -gt 0) {
         # Ponto como separador decimal, qualquer que seja o idioma do Windows.
@@ -100,6 +121,10 @@ try {
     }
     else {
         Write-Host 'Cache de especialistas automatico (o Janas escolhe; use -Cache GiB para fixar).'
+    }
+    if ($embeddingFile) {
+        $serverArguments += @('--embedding-model', $embeddingFile.FullName)
+        Write-Host "Embeddings ligados (/v1/embeddings): $($embeddingFile.Name)"
     }
     if ($Gpu) {
         Remove-Item Env:JANAS_GPU -ErrorAction SilentlyContinue
@@ -124,8 +149,15 @@ try {
     # de um encerramento inesperado nao se perca junto com a janela.
     $logDirectory = Join-Path $projectRoot 'logs'
     New-Item -ItemType Directory -Force -Path $logDirectory | Out-Null
-    $logFile = Join-Path $logDirectory ('janas-server-{0:yyyyMMdd-HHmmss}.log' -f (Get-Date))
+    $inicio = Get-Date
+    $logFile = Join-Path $logDirectory ('janas-server-{0:yyyyMMdd-HHmmss}.log' -f $inicio)
+    # Sem --verbose o servidor nao escreve nada por pedido, e o log fica so com
+    # o inicio e o fim. O --metrics grava, por pedido, tokens do prompt,
+    # andamento da leitura e recusas (contadores e tempos, nunca o texto).
+    $metricsFile = Join-Path $logDirectory ('janas-metrics-{0:yyyyMMdd-HHmmss}.jsonl' -f $inicio)
+    $serverArguments += @('--verbose', '--metrics', $metricsFile)
     Write-Host "Log do servidor: $logFile"
+    Write-Host "Metricas por pedido: $metricsFile"
     $log = New-Object IO.StreamWriter($logFile, $false, (New-Object Text.UTF8Encoding($false)))
     $log.AutoFlush = $true
     $log.WriteLine("Inicio: $(Get-Date -Format s). Comando: $serverExecutable $($serverArguments -join ' ')")
@@ -173,5 +205,12 @@ finally {
     }
     else {
         $env:JANAS_GPU_DEVICE = $previousGpuDevice
+    }
+
+    if ($null -eq $previousCacheHome) {
+        Remove-Item Env:XDG_CACHE_HOME -ErrorAction SilentlyContinue
+    }
+    else {
+        $env:XDG_CACHE_HOME = $previousCacheHome
     }
 }

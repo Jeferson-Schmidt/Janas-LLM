@@ -27,6 +27,7 @@ from datetime import datetime
 from typing import Awaitable, Callable
 
 import config
+import rag
 import research
 from janas_client import add_usage, main_client, merge_counter, model_stats, new_counter, parse_usage, reasoning_body
 
@@ -42,6 +43,8 @@ SYSTEM_PROMPT = (
     "pequenas. Quando o usuário passar um link (URL) e pedir algo sobre ele, use "
     "fetch_url com esse endereço exato em vez de web_research: a busca não abre "
     "links específicos. Se fetch_url falhar, informe o erro que ela devolveu. "
+    "Quando a pergunta for sobre os arquivos, documentos ou código do próprio usuário, "
+    "use buscar_documentos antes de responder e cite o arquivo de cada informação. "
     "Não invente URLs nem dados: use só o que a pesquisa trouxe e cite os "
     "sites. Se a pesquisa não trouxer nada útil, diga isso. Responda no idioma do "
     "usuário, de forma direta."
@@ -85,6 +88,26 @@ TOOLS = [
                     }
                 },
                 "required": ["url"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "buscar_documentos",
+            "description": (
+                "Busca nos documentos do usuário indexados neste computador (PDF, Word, "
+                "textos, código) e devolve os trechos mais relevantes com o arquivo de origem."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "consulta": {
+                        "type": "string",
+                        "description": "O que procurar, como uma pergunta completa ou com os termos principais.",
+                    }
+                },
+                "required": ["consulta"],
             },
         },
     },
@@ -305,10 +328,14 @@ async def run_turn(s: Session, pergunta: str, emit: Emit) -> None:
                     except json.JSONDecodeError:
                         args = {}
                     nome = chamada["function"]["name"]
-                    if nome not in ("web_research", "fetch_url"):
+                    if nome not in ("web_research", "fetch_url", "buscar_documentos"):
                         conteudo_tool = f"Ferramenta desconhecida: {nome}"
                     else:
-                        if nome == "fetch_url":
+                        if nome == "buscar_documentos":
+                            consulta = (args.get("consulta") or pergunta).strip()
+                            await emit({"type": "tool", "query": consulta, "kind": "documentos"})
+                            r = await rag.search(consulta, pergunta, emit)
+                        elif nome == "fetch_url":
                             consulta = (args.get("url") or "").strip()
                             await emit({"type": "tool", "query": consulta, "kind": "url"})
                             r = await research.fetch_url(consulta, pergunta, emit)

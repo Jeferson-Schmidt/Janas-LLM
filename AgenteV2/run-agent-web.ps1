@@ -7,9 +7,9 @@
         .\scripts\run-chat-web.ps1 -Model qwen3.6-35b-a3b
     O agente descobre sozinho qual modelo o servidor carregou.
 
-    O token de acesso aparece neste terminal ao iniciar. Para acesso externo,
-    em um terceiro terminal, na raiz do projeto:
-        .\cloudflared.exe tunnel --url http://127.0.0.1:8090
+    O token de acesso aparece neste terminal ao iniciar. Para acesso externo
+    num endereco fixo, rode uma vez, na raiz do projeto:
+        .\scripts\tunnel-tailscale.ps1
 
 .PARAMETER Port
     Porta da interface web. Padrao 8090.
@@ -19,7 +19,7 @@
 
 .PARAMETER Lan
     Escuta em 0.0.0.0 para acesso direto de outros aparelhos da rede local.
-    Nao e necessario para o cloudflared.
+    Nao e necessario para o Tailscale.
 #>
 
 param(

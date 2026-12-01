@@ -2,7 +2,7 @@
 
 Memória do trabalho neste projeto. Leia antes de agir e atualize ao terminar cada etapa. A infraestrutura está em [infra.md](infra.md).
 
-Última atualização: 2026-11-05
+Última atualização: 2026-11-30
 
 ## Objetivo
 
@@ -17,10 +17,13 @@ Ambiente restaurado depois da perda de arquivos de 31/10. Os dois modelos e o Ag
 - [x] Janas atualizado para a v2026.11.04 (pacote completo em `bin/janas/`).
 - [x] Modelo 80B com bloco MTP em `models/`: ~20 tok/s de geração em CPU, contra ~16 sem o bloco.
 - [x] Modelo 35B baixado de novo: ~16 tok/s de geração em CPU.
+- [x] `janas-bench` do 35B em CPU (01/12, Janas v2026.11.28, ctx 65536): leitura 96,1 tok/s, geração 17,3 tok/s sem MTP e 27,9-29,7 com MTP; melhor com 12 threads. Relatório em `results\janas-bench-20261201-121752.txt`. Confirmado pelo `medir_velocidade` do MCP com `ampliar_leitura` (~1.236 tokens): leitura 89-94,5 tok/s, escrita 12-32 tok/s em janelas de 1 s, 1º token 13-14 s.
+- [ ] `medir_velocidade`: a nota "cache ainda enchendo" depende do texto "loading in the background" da descrição do servidor, que parece fixo desde a partida (mesmo número de especialistas em medições com 4 min de intervalo). Ver se o Janas informa o estado atual do cache em outro campo.
 - [x] `AgenteV2/.venv` recriado, com Chromium.
 - [x] AgenteV2 testado pelo terminal: pergunta simples e pesquisa na web.
 - [x] `run-chat-web.ps1` grava a saída do servidor em `logs/`.
 - [x] Exceções do Avast para `huggingface.co` e `pypi.org`.
+- [x] RAG no AgenteV2 (`rag.py`, `rag.ps1`, ferramenta `buscar_documentos` no agente e no MCP), com Chroma local e Qwen3-Embedding-0.6B. Testado com embeddings falsos: PDF, Word, Markdown, código, reindexação incremental, remoção.
 
 ## Falta fazer
 
@@ -30,7 +33,18 @@ Ambiente restaurado depois da perda de arquivos de 31/10. Os dois modelos e o Ag
 - [ ] Testar uma pesquisa que abra uma página dinâmica no Chromium.
 - [ ] Testar o 35B pelo AgenteV2.
 - [ ] Conferir se os acentos saem certos na interface web (no teste por PowerShell apareceu `Ã©`).
+- [ ] Instalar o Tailscale, ligar MagicDNS e HTTPS Certificates e testar `scripts\tunnel-tailscale.ps1` nos modos privado e público. O script foi escrito, mas ainda não foi executado.
+- [x] RAG com embeddings reais (35B + `-Embeddings`): 5 arquivos de teste indexados em 8,8 s; buscas certas com similaridade 0,78-0,81. Corrigido o `rag.ps1`, que tomava `indexar` como `-BaseUrl`.
+- [x] RAG com mais contexto: trechos vizinhos costurados, seções do Markdown/Word, corte de resultados fracos e comando `perguntar` (busca + resposta do modelo). Testado com o 35B.
+- [ ] Testar o RAG pelas conversas do agente web e do Cline (ferramenta `buscar_documentos`).
+- [x] Ferramenta MCP `debater` (`debate.py`): proponente, crítico e juiz (JSON) em rodadas até o acordo. Timeout do Cline sugerido passou de 300 para 1800 s.
+  Testes com o 35B (4 debates, 3 rodadas, ~5 min cada): mecânica ok, sem acordo (nota 6/10). Corrigidos: JSON do juiz cortado (2ª tentativa), proposta/crítica cortadas, proponente desfazendo correções (lista acumulada), juiz exigindo porte corporativo (escopo), juiz incoerente (críticas rejeitadas acumuladas).
+- [ ] Testar o `debater` pelo Cline (mudar o `timeout` do `cline_mcp_settings.json` para 1800 antes) e com o 80B.
 - [ ] Aumentar o arquivo de paginação, hoje fixo em 4,3 GB (depende do usuário: exige administrador e reinício).
+
+## Projetos que usam o Janas
+
+- **`concursos_agent/`** (agente diário de editais de concursos): primeira versão implementada em 01/12 (PCI Concursos + extração no 35B + validação + SQLite + Telegram + interface web na 8091 + 28 testes). Plano e decisões em `concursos_agent\CLAUDE.md`, uso no `README.md` dele. Fora do git (`.gitignore`). Venv, banco e scripts próprios; compartilha só o janas-server, que atende um pedido por vez. Pendente: Telegram no `.env`, filtros, agendamento.
 
 ## Decisões em aberto
 
@@ -40,6 +54,7 @@ Ambiente restaurado depois da perda de arquivos de 31/10. Os dois modelos e o Ag
 
 - Servidor em janela própria do Windows Terminal, fora do VS Code: trocar de workspace encerra os terminais integrados e o servidor junto.
 - Cada projeto mantém `spec.md` e `infra.md`, e o trabalho é feito em etapas (ver README).
+- Acesso externo pelo Tailscale, com endereço fixo `*.ts.net`, no lugar do túnel rápido do cloudflared, cujo endereço mudava a cada vez. Padrão privado (Serve), com público (Funnel) opcional.
 
 ## Histórico de incidentes
 

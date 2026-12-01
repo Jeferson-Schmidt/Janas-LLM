@@ -119,11 +119,78 @@ CACHE_TTL_SECONDS = 3600
 
 
 # --------------------------------------------------------------------------
+# Documentos do usuário (RAG): ferramenta buscar_documentos e rag.py
+# --------------------------------------------------------------------------
+
+# Índice vetorial (Chroma). Apagar a pasta zera o índice; reindexar recria.
+RAG_DIR = AGENT_DIR / ".rag"
+RAG_COLLECTION = "documentos"
+
+# Vazio = o modelo do /v1/models com "embed" no nome (o janas-server precisa
+# ter sido iniciado com --embedding-model; ver run-chat-web.ps1 -Embeddings).
+# Trocar de modelo de embeddings exige indexar tudo de novo.
+EMBED_MODEL = os.environ.get("JANAS_EMBED_MODEL", "")
+RAG_EMBED_BATCH = 16
+
+# Texto (PDF, Word, Markdown): trechos de ~400 tokens com sobreposição, para
+# que uma ideia cortada no meio apareça inteira em um dos dois trechos.
+RAG_CHUNK_CHARS = 1500
+RAG_CHUNK_OVERLAP = 200
+# Código: blocos de linhas.
+RAG_CODE_LINES = 60
+RAG_CODE_OVERLAP_LINES = 10
+RAG_MAX_FILE_MB = 50
+
+# Trechos encontrados por busca.
+RAG_TOP_K = 6
+# Cada trecho encontrado vem com N vizinhos de cada lado, do mesmo arquivo,
+# para o modelo ler o parágrafo/seção inteira e não um pedaço cortado.
+# Trechos vizinhos que se encostam viram um bloco só. 0 = só o trecho.
+RAG_NEIGHBORS = 1
+# Teto do texto enviado ao modelo por busca (~24 mil caracteres = ~6-7 mil
+# tokens). Os blocos menos parecidos ficam de fora quando passa disso.
+RAG_MAX_CONTEXT_CHARS = 24000
+# Blocos muito menos parecidos que o melhor são descartados: ficam os que têm
+# similaridade >= max(RAG_MIN_SIMILARITY, melhor - RAG_MAX_GAP). O melhor
+# sempre fica. Medido com o Qwen3-Embedding-0.6B: trechos que respondem à
+# pergunta dão ~0,6-0,8; trechos sem relação, ~0,3-0,45 (diferença de 0,24
+# ou mais nos testes).
+RAG_MIN_SIMILARITY = 0.30
+RAG_MAX_GAP = 0.20
+RAG_QUERY_INSTRUCTION = "Given a question, retrieve passages from the user's documents that answer it"
+
+
+# --------------------------------------------------------------------------
+# Debate entre agentes (ferramenta debater do MCP e debate.py)
+# --------------------------------------------------------------------------
+
+# Rodadas: proponente -> crítico -> juiz. Para quando o juiz aprova ou as
+# rodadas acabam. Cada rodada são 3 chamadas ao modelo (~1 min cada no 80B
+# em CPU), por isso o timeout do Cline precisa ser alto (configurar-cline.ps1).
+DEBATE_MAX_ROUNDS = 3
+DEBATE_ROUNDS_LIMIT = 5          # teto do parâmetro max_rodadas
+# Tamanho máximo de cada fala, em tokens gerados.
+DEBATE_PROPOSAL_TOKENS = 2000
+DEBATE_CRITIC_TOKENS = 800
+# O JSON do juiz cortado no meio não se lê: se acontecer, ele é chamado de
+# novo uma vez com o dobro deste limite.
+DEBATE_JUDGE_TOKENS = 900
+# Nota mínima (0-10) para o juiz poder aprovar.
+DEBATE_APPROVAL_SCORE = 8
+# Contexto extra passado pelo cliente (código, requisitos), cortado aqui.
+DEBATE_CONTEXT_MAX_CHARS = 20000
+# Correções exigidas pelo juiz, acumuladas entre rodadas (as mais recentes
+# ficam se passar disso).
+DEBATE_MAX_REQUIREMENTS = 15
+DEBATE_TEMPERATURE = 0.4
+
+
+# --------------------------------------------------------------------------
 # Interface web e acesso externo
 # --------------------------------------------------------------------------
 
-# 127.0.0.1 basta para o cloudflared (ele roda neste mesmo PC). Use 0.0.0.0
-# só se quiser acessar diretamente de outro aparelho da rede local.
+# 127.0.0.1 basta para o túnel do Tailscale (ele roda neste mesmo PC). Use
+# 0.0.0.0 só se quiser acessar diretamente de outro aparelho da rede local.
 AGENT_HOST = os.environ.get("JANAS_AGENT_HOST", "127.0.0.1")
 AGENT_PORT = _env_int("JANAS_AGENT_PORT", 8090)
 

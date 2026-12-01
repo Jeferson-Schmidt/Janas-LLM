@@ -220,8 +220,11 @@ function methodBadge(m) {
 function sourcesHtml(sources) {
   if (!sources || !sources.length) return '';
   const seen = new Set();
+  // Documentos locais: o caminho do arquivo não abre no navegador, então vira só um rótulo.
   return '<div class="sources">' + sources.filter(s => !seen.has(s.url) && seen.add(s.url)).map(s =>
-    `<a class="src" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.title)}">${esc(host(s.url))}</a>`
+    s.method === 'documento'
+      ? `<span class="src" title="${esc(s.url)}">${esc(s.title)}</span>`
+      : `<a class="src" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" title="${esc(s.title)}">${esc(host(s.url))}</a>`
   ).join('') + '</div>';
 }
 function metaHtml(u) {
@@ -286,7 +289,9 @@ function renderPanel() {
       <div class="t">${parts.join(' · ')}${r.error ? ` · <span style="color:var(--bad)">${esc(r.error)}</span>` : ''}</div>
       <details><summary>resumo e fontes</summary>
         <div class="sum">${esc(r.summary || '')}</div>
-        <ol>${(r.sources || []).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>${methodBadge(s.method)}</li>`).join('')}</ol>
+        <ol>${(r.sources || []).map(s => s.method === 'documento'
+          ? `<li><span title="${esc(s.url)}">${esc(s.title)}</span>${methodBadge(s.method)}</li>`
+          : `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>${methodBadge(s.method)}</li>`).join('')}</ol>
       </details>`);
     box.appendChild(card);
   }
@@ -422,7 +427,7 @@ async function send(text) {
             // Nova chamada ao modelo: a medição recomeça (a leitura vem antes do 1º pedaço).
             if (ev.text.startsWith('Modelo lendo')) { phaseStart = performance.now(); genStart = 0; genCount = 0; }
             break;
-          case 'tool': step((ev.kind === 'url' ? 'Abrindo: ' : 'Pesquisando: ') + '<strong>' + esc(ev.query) + '</strong>'); break;
+          case 'tool': step(({url: 'Abrindo: ', documentos: 'Buscando nos documentos: '}[ev.kind] || 'Pesquisando: ') + '<strong>' + esc(ev.query) + '</strong>'); break;
           case 'page': {
             const s = el('div', 'step', `<span class="ico">↳</span><span>[${ev.n}] <a href="${esc(ev.url)}" target="_blank" rel="noopener noreferrer">${esc(host(ev.url))}</a>${methodBadge(ev.method)} ${fmt(ev.chars)} car. · ${sec(ev.seconds)}</span>`);
             steps.appendChild(s); break;

@@ -189,7 +189,9 @@ class JanasClient:
         if self._fixed_model:
             return self._fixed_model
         modelos = await self.api.models.list()
-        ids = [m.id for m in modelos.data]
+        # Com --embedding-model o servidor lista também o modelo de embeddings,
+        # que não conversa: fica de fora da escolha do modelo de chat.
+        ids = [m.id for m in modelos.data if "embed" not in m.id.lower()]
         if not ids:
             raise RuntimeError("o janas-server não informou nenhum modelo")
         self.model = ids[0]

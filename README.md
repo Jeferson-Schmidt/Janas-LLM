@@ -203,14 +203,32 @@ Ao terminar, atualize o spec.md.
 
 Para não precisar repetir, coloque essas regras no arquivo `.clinerules` na raiz do projeto, que o Cline lê em toda tarefa. Essas instruções reduzem o risco, mas o modelo ainda pode ignorá-las. A proteção real é deixar desligada a aprovação automática de comandos no Cline.
 
-## Acesso externo (cloudflared)
+## Acesso externo (Tailscale)
 
-Copie o `cloudflared.exe` para a raiz do projeto e aponte o túnel para o **agente** (porta 8090), que exige token:
+O [Tailscale](https://tailscale.com/download/windows) publica o **agente** (porta 8090), que exige token, num endereço fixo: `https://<nome-do-pc>.<sua-tailnet>.ts.net`.
+
+### Preparação (uma vez)
+
+1. Instale e entre na sua conta: `winget install --id Tailscale.Tailscale`.
+2. No [painel de DNS](https://login.tailscale.com/admin/dns), deixe ligados o **MagicDNS** e o **HTTPS Certificates**.
+3. Opcional: em [Machines](https://login.tailscale.com/admin/machines), renomeie este PC (por exemplo, `janas`) para um endereço mais curto. O fim `.ts.net` não pode ser trocado por um domínio próprio.
+
+### Publicar
+
+Na raiz do projeto:
 
 ```powershell
-.\cloudflared.exe tunnel --url http://127.0.0.1:8090
+.\scripts\tunnel-tailscale.ps1            # privado: só aparelhos da sua conta do Tailscale
+.\scripts\tunnel-tailscale.ps1 -Publico   # público: qualquer pessoa na internet alcança o endereço
+.\scripts\tunnel-tailscale.ps1 -Status    # mostra o que está publicado
+.\scripts\tunnel-tailscale.ps1 -Parar     # desliga
 ```
 
-Mantenha a janela do túnel aberta enquanto quiser o acesso externo.
+O script mostra o endereço. No primeiro acesso de cada aparelho, abra-o com `?token=SEU_TOKEN` no fim.
 
-**Não aponte o túnel para a porta 8080.** O janas-server não pede senha: qualquer pessoa com o endereço `trycloudflare.com` usaria o modelo e a API inteira. Se precisar mesmo expor o servidor, inicie-o com `--api-key`.
+- **Privado (recomendado):** instale o Tailscale no celular ou no outro PC e entre na mesma conta. Quem não está na sua conta não alcança o endereço, e o agente ainda pede o token.
+- **Público (`-Publico`):** usa o Funnel. O endereço fica aberto na internet, e o token passa a ser a única proteção. Na primeira vez, o Tailscale pode pedir que você libere o Funnel no painel.
+
+A configuração fica gravada no Tailscale e volta sozinha depois de reiniciar o PC, sem janela aberta. O endereço só responde com o agente rodando.
+
+**Não publique a porta 8080.** O janas-server não pede senha: qualquer pessoa com o endereço usaria o modelo e a API inteira. O script recusa essa porta.

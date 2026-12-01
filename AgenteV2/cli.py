@@ -27,7 +27,7 @@ async def emit(evento: dict) -> None:
     elif tipo == "reasoning":
         print(f"\033[2m{evento['text']}\033[0m", end="", flush=True)
     elif tipo in ("status", "tool"):
-        acao = "Abrindo" if evento.get("kind") == "url" else "Pesquisando"
+        acao = {"url": "Abrindo", "documentos": "Buscando nos documentos"}.get(evento.get("kind"), "Pesquisando")
         texto = evento.get("text") or f"{acao}: {evento['query']}"
         print(f"\033[2m  · {texto}\033[0m", flush=True)
     elif tipo == "page":

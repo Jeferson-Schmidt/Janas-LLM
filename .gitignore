@@ -9,5 +9,9 @@
 /AgenteV2/.venv/
 /AgenteV2/.token
 /AgenteV2/.stats.json
+/AgenteV2/.rag/
+# Agente de editais de concursos: projeto separado, fora do repositorio por enquanto.
+/concursos_agent/
 __pycache__/
 /logs/
+/cache/
