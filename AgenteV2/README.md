@@ -218,7 +218,7 @@ Exemplo do que o script gera (os caminhos serão os da sua máquina):
 | `web_research` | `query` (consulta de busca), `pergunta` (opcional: a pergunta do usuário, usada para escolher e resumir o que importa) | busca, lê as 3 páginas mais relevantes (estáticas ou com JavaScript, pelo Chromium), filtra os trechos e devolve um resumo com as fontes. Leva 1-2 minutos em CPU. |
 | `medir_velocidade` | `prompt`, `execucoes` (1-5, padrão 3), `max_tokens` (32-512, padrão 256), `ampliar_leitura` (padrão desligado) | mede a velocidade do modelo carregado: **mínimo e máximo** de leitura (prompt) e de escrita (geração, em janelas de 1 s), mais o tempo até o 1º token. Envia o `prompt` ao janas-server `execucoes` vezes, cada uma com um identificador único para não medir o cache. Mostra também a configuração do servidor (cache de especialistas, GPU). Só é usada quando você pede explicitamente, por exemplo: "teste a velocidade em tokens por segundo usando este prompt, máximo e mínimo de leitura e escrita". Leva 1-2 minutos. |
 | `fetch_url` | `url`, `pergunta` (opcional) | abre exatamente aquele endereço. Links de arquivo do GitHub viram o arquivo cru; páginas grandes são reduzidas aos trechos mais relevantes (`FETCH_URL_MAX_CHARS`). Leva menos de 1 s para baixar. |
-| `debater` | `problema`, `contexto` (opcional: código, requisitos), `max_rodadas` (1-5, padrão 3) | três agentes no modelo local debatem até um acordo: o **proponente** propõe, o **crítico** aponta fraquezas ([grave]/[moderada]/[menor]) e o **juiz** decide em JSON se aprova (nota ≥ 8 e nada grave em aberto) ou manda revisar, dizendo o que corrigir. Devolve a solução final, o parecer do juiz e o resumo de cada rodada. Sem acordo no limite, devolve a proposta de maior nota e os pontos em aberto. Cada rodada são 3 chamadas ao modelo: alguns minutos por rodada. Teste sem o Cline: `.\.venv\Scripts\python.exe debate.py --rodadas 2 "problema"`. |
+| `debater` | `problema`, `contexto` (opcional: código, requisitos), `max_rodadas` (1-10, padrão 3) | três agentes no modelo local debatem até um acordo: o **proponente** propõe, o **crítico** aponta fraquezas ([grave]/[moderada]/[menor]) e o **juiz** decide em JSON se aprova (nota ≥ 8 e nada grave em aberto) ou manda revisar, dizendo o que corrigir. Devolve a solução final, o parecer do juiz e o resumo de cada rodada. Sem acordo no limite, devolve a proposta de maior nota e os pontos em aberto. Cada rodada são 3 chamadas ao modelo: alguns minutos por rodada. Teste sem o Cline: `.\.venv\Scripts\python.exe debate.py --rodadas 2 "problema"`. |
 | `buscar_documentos` | `consulta` | busca nos documentos indexados (veja "Documentos (RAG)") e devolve os 6 trechos mais parecidos, com arquivo e página ou linhas. Precisa do janas-server com `-Embeddings`. |
 
 Variáveis de ambiente (no `"env"` da configuração):
@@ -306,6 +306,27 @@ Detalhes:
   - depois de 10 tentativas erradas, o IP fica bloqueado por 10 minutos (pelo túnel, o IP real vem do cabeçalho `CF-Connecting-IP`);
   - chamadas à API sem o cookie, ou sem `Authorization: Bearer SEU_TOKEN`, recebem 401.
 - **Uma conversa por navegador:** cada navegador recebe o próprio cookie de sessão, então o celular e o PC têm históricos separados. As conversas ficam só na memória do agente e somem quando ele é reiniciado.
+
+## Planilhas e modo debate (interface web)
+
+**Anexar uma planilha:** arraste um `.csv`, `.xls` ou `.xlsx` para a conversa, ou use o 📎. São aceitos até 20 MB e 5 arquivos por conversa. A planilha fica só na memória da sessão (nada é gravado em disco) e é descartada em "Nova conversa". As macros nunca são executadas, e as fórmulas valem pelo último valor calculado pelo Excel.
+
+- **Ficha:** junto com a sua mensagem, o modelo recebe uma ficha gerada sem usar o modelo: abas, colunas com tipo, mínimo, máximo, média, soma e valores mais comuns, e as primeiras linhas. A planilha inteira não vai para o contexto.
+- **Ferramenta `consultar_planilha`:** para números e listas, o modelo consulta a planilha com operações fixas (`linhas`, `filtrar`, `agrupar`, `estatisticas`, `distintos`, `ordenar`), em vez de estimar. Não há execução de código. O resultado vem em tabela, e o andamento mostra "Consultando a planilha: …".
+- **Anexo sem texto:** se você só anexar, sem escrever nada, o agente descreve o conteúdo e sugere análises.
+- **Formatos de CSV:** CSV com `;` ou `,`, números no formato brasileiro (`1.234,56`) e arquivos em UTF-8 ou Windows-1252 são lidos.
+
+**Modo debate** (caixa no topo, com o seletor de **rodadas** ao lado: de 1 a 10, padrão 3, com o tempo estimado de cada opção; o debate para antes se o juiz aprovar):
+
+1. A resposta normal do agente, já com as consultas e pesquisas que ele fez, vira **rascunho**.
+2. O proponente, o crítico e o juiz do `debate.py` partem desse rascunho, com a ficha das planilhas e os resultados das consultas como contexto, até um acordo ou até `DEBATE_MAX_ROUNDS` rodadas.
+3. A resposta final é o relatório do debate: a solução, o parecer do juiz e como foi cada rodada. O rascunho fica recolhido acima dela.
+
+No chat, o debate recebe uma regra extra: resposta em texto, sem código (a não ser que a pergunta peça), e só com os números do contexto, sem inventar, simular ou arredondar. Sem essa regra, num teste, o proponente escreveu um exemplo em pandas com valores inventados.
+
+Isso é bem mais lento: alguns minutos por rodada no 35B, mais no 80B.
+
+Ajustes em [config.py](config.py): `PLANILHA_EXTRA_ROUNDS` (consultas extras quando há planilha), `PLANILHA_MAX_ARQUIVOS` e a seção "Debate entre agentes".
 
 ## A interface
 

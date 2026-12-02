@@ -26,6 +26,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 
 import config
+import planilha
 import scraper
 from agent_core import run_turn, sessions
 from janas_client import main_client, model_stats
@@ -193,7 +194,39 @@ async def settings(request: Request):
     dados = await _json(request)
     if "think" in dados:
         sess.think = bool(dados["think"])
+    if "debate" in dados:
+        sess.debate = bool(dados["debate"])
+    if "debate_rodadas" in dados:
+        try:
+            sess.debate_rodadas = max(1, min(config.DEBATE_ROUNDS_LIMIT, int(dados["debate_rodadas"])))
+        except (TypeError, ValueError):
+            return JSONResponse({"error": "debate_rodadas deve ser um número"}, status_code=400)
     return sess.state()
+
+
+@app.post("/api/upload")
+async def upload(request: Request):
+    """
+    Anexa uma planilha (.csv, .xls, .xlsx) à conversa. O arquivo vem cru no
+    corpo (sem multipart) e o nome em ?nome=. Fica só na memória da sessão.
+    """
+    sess = _sessao(request)
+    nome = (request.query_params.get("nome") or "").strip().replace("\\", "/").rsplit("/", 1)[-1][:120]
+    tamanho = int(request.headers.get("content-length") or 0)
+    if tamanho > planilha.MAX_BYTES:
+        return JSONResponse({"error": f"arquivo grande demais (limite {planilha.MAX_BYTES // 1_000_000} MB)"}, status_code=413)
+    if len(sess.arquivos) >= config.PLANILHA_MAX_ARQUIVOS:
+        return JSONResponse({"error": f"limite de {config.PLANILHA_MAX_ARQUIVOS} arquivos por conversa; "
+                                      "comece uma nova conversa"}, status_code=409)
+    dados = await request.body()
+    ident = f"p{len(sess.arquivos) + 1}"
+    try:
+        pl = await asyncio.to_thread(planilha.ler, nome, dados, ident)
+    except planilha.PlanilhaInvalida as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    sess.arquivos[ident] = pl
+    return {"id": ident, "nome": pl.nome, "abas": [{"nome": a.nome, "linhas": len(a.linhas), "colunas": len(a.colunas)}
+                                                   for a in pl.abas], "avisos": pl.avisos}
 
 
 @app.post("/api/reset")
@@ -222,6 +255,9 @@ async def chat(request: Request):
     sess = _sessao(request)
     dados = await _json(request)
     pergunta = (dados.get("message") or "").strip()
+    anexos = [str(i) for i in (dados.get("arquivos") or []) if str(i) in sess.arquivos]
+    if not pergunta and anexos:
+        pergunta = "Analise o(s) arquivo(s) anexado(s): descreva o conteúdo e sugira análises úteis."
     if not pergunta:
         return JSONResponse({"error": "mensagem vazia"}, status_code=400)
     if sess.busy:
@@ -234,7 +270,7 @@ async def chat(request: Request):
 
     async def turno():
         try:
-            await run_turn(sess, pergunta, emit)
+            await run_turn(sess, pergunta, emit, anexos)
         except Exception as exc:  # garantia: o navegador sempre recebe um fim
             await fila.put({"type": "error", "text": f"erro interno: {exc}"})
         finally:

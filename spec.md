@@ -33,7 +33,9 @@ Ambiente restaurado depois da perda de arquivos de 31/10. Os dois modelos e o Ag
 - [ ] Testar uma pesquisa que abra uma página dinâmica no Chromium.
 - [ ] Testar o 35B pelo AgenteV2.
 - [ ] Conferir se os acentos saem certos na interface web (no teste por PowerShell apareceu `Ã©`).
-- [ ] Instalar o Tailscale, ligar MagicDNS e HTTPS Certificates e testar `scripts\tunnel-tailscale.ps1` nos modos privado e público. O script foi escrito, mas ainda não foi executado.
+- [x] Tailscale instalado (v1.104.7), MagicDNS e HTTPS Certificates ligados. Modo privado testado em 01/12/2026: `https://desktop-21ecr1s.tail5c13d1.ts.net` -> agente na 8090, acesso confirmado pelo usuário.
+- [x] Modo público (Funnel) autorizado e ligado em 01/12/2026. Testado pelo caminho de fora (IPs públicos 209.177.145.x via DNS-over-HTTPS): `/login` 200, `/api/state` sem token 401. Na primeira vez o `tailscale funnel` espera a autorização no painel (link `login.tailscale.com/f/funnel?...`); o `tunnel-tailscale.ps1` faz `serve reset` antes, então interrompê-lo nesse ponto deixa o PC sem publicação.
+- [ ] Trocar o token do agente (`AgenteV2\.token`): o atual apareceu numa conversa e o endereço agora é público.
 - [x] RAG com embeddings reais (35B + `-Embeddings`): 5 arquivos de teste indexados em 8,8 s; buscas certas com similaridade 0,78-0,81. Corrigido o `rag.ps1`, que tomava `indexar` como `-BaseUrl`.
 - [x] RAG com mais contexto: trechos vizinhos costurados, seções do Markdown/Word, corte de resultados fracos e comando `perguntar` (busca + resposta do modelo). Testado com o 35B.
 - [ ] Testar o RAG pelas conversas do agente web e do Cline (ferramenta `buscar_documentos`).

@@ -168,7 +168,7 @@ RAG_QUERY_INSTRUCTION = "Given a question, retrieve passages from the user's doc
 # rodadas acabam. Cada rodada são 3 chamadas ao modelo (~1 min cada no 80B
 # em CPU), por isso o timeout do Cline precisa ser alto (configurar-cline.ps1).
 DEBATE_MAX_ROUNDS = 3
-DEBATE_ROUNDS_LIMIT = 5          # teto do parâmetro max_rodadas
+DEBATE_ROUNDS_LIMIT = 10         # teto do parâmetro max_rodadas (MCP) e do seletor da interface web
 # Tamanho máximo de cada fala, em tokens gerados.
 DEBATE_PROPOSAL_TOKENS = 2000
 DEBATE_CRITIC_TOKENS = 800
@@ -183,6 +183,16 @@ DEBATE_CONTEXT_MAX_CHARS = 20000
 # ficam se passar disso).
 DEBATE_MAX_REQUIREMENTS = 15
 DEBATE_TEMPERATURE = 0.4
+
+# --------------------------------------------------------------------------
+# Planilhas anexadas no chat web (planilha.py)
+# --------------------------------------------------------------------------
+
+# Rodadas de ferramenta a mais quando há planilha anexada (a análise costuma
+# pedir várias consultas: filtrar, agrupar, estatísticas...).
+PLANILHA_EXTRA_ROUNDS = 3
+# Anexos por conversa (cada um fica na memória até "Nova conversa").
+PLANILHA_MAX_ARQUIVOS = 5
 
 
 # --------------------------------------------------------------------------

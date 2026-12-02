@@ -27,6 +27,8 @@ from datetime import datetime
 from typing import Awaitable, Callable
 
 import config
+import debate
+import planilha
 import rag
 import research
 from janas_client import add_usage, main_client, merge_counter, model_stats, new_counter, parse_usage, reasoning_body
@@ -45,6 +47,14 @@ SYSTEM_PROMPT = (
     "links específicos. Se fetch_url falhar, informe o erro que ela devolveu. "
     "Quando a pergunta for sobre os arquivos, documentos ou código do próprio usuário, "
     "use buscar_documentos antes de responder e cite o arquivo de cada informação. "
+    "Quando o usuário anexar uma planilha, a mensagem dele traz a ficha dela (abas, "
+    "colunas, tipos, exemplos). Para números e listas, use consultar_planilha (filtrar, "
+    "agrupar, estatisticas, distintos, ordenar, linhas) em vez de estimar, e diga de "
+    "qual aba e coluna veio cada valor. As linhas mostradas na ficha são só exemplo: "
+    "nunca calcule totais, médias ou rankings com elas. Se uma consulta der erro, leia "
+    "a mensagem, corrija os parâmetros e tente de novo; se mesmo assim não conseguir, "
+    "diga que não foi possível calcular, em vez de estimar. Se ele só anexar sem pedir "
+    "nada específico, descreva o conteúdo e sugira análises úteis. "
     "Não invente URLs nem dados: use só o que a pesquisa trouxe e cite os "
     "sites. Se a pesquisa não trouxer nada útil, diga isso. Responda no idioma do "
     "usuário, de forma direta."
@@ -111,6 +121,39 @@ TOOLS = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "consultar_planilha",
+            "description": (
+                "Consulta uma planilha anexada pelo usuário (.csv, .xls, .xlsx) e devolve o resultado "
+                "em tabela, calculado sobre TODAS as linhas. Operações: linhas (inicio/fim), "
+                "filtrar (coluna, operador, valor), agrupar (por = coluna de agrupamento; funcao "
+                "contar|soma|media|min|max; coluna = coluna NUMÉRICA a somar/média, obrigatória "
+                "exceto em contar), estatisticas (coluna), distintos (coluna), ordenar (coluna, "
+                "ordem asc|desc, limite). Ex.: total por vendedor = agrupar, por 'Vendedor', "
+                "funcao 'soma', coluna 'Valor'."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "arquivo": {"type": "string", "description": "id ou nome do arquivo, como aparece na ficha."},
+                    "operacao": {"type": "string", "enum": list(planilha.OPERACOES)},
+                    "aba": {"type": "string", "description": "Nome da aba (vazio = a primeira)."},
+                    "coluna": {"type": "string", "description": "Nome da coluna (ou letra do Excel)."},
+                    "operador": {"type": "string", "enum": ["=", "!=", ">", ">=", "<", "<=", "contem", "vazio", "nao_vazio"]},
+                    "valor": {"type": "string", "description": "Valor de comparação do filtrar (datas em dd/mm/aaaa)."},
+                    "por": {"type": "string", "description": "Coluna de agrupamento (agrupar)."},
+                    "funcao": {"type": "string", "enum": ["contar", "soma", "media", "min", "max"]},
+                    "inicio": {"type": "integer"},
+                    "fim": {"type": "integer"},
+                    "ordem": {"type": "string", "enum": ["asc", "desc"]},
+                    "limite": {"type": "integer", "description": f"Máximo de linhas (até {planilha.MAX_RESULTADO})."},
+                },
+                "required": ["arquivo", "operacao"],
+            },
+        },
+    },
 ]
 
 COMPACT_PROMPT = (
@@ -135,6 +178,9 @@ class Session:
     busy: bool = False
     cancel: asyncio.Event = field(default_factory=asyncio.Event)
     last_used: float = field(default_factory=time.time)
+    debate: bool = False                                    # botão "Modo debate" da interface
+    debate_rodadas: int = config.DEBATE_MAX_ROUNDS          # seletor de rodadas da interface
+    arquivos: dict = field(default_factory=dict)            # id -> planilha.Planilha (só em memória)
 
     def __post_init__(self) -> None:
         if not self.system:
@@ -149,11 +195,29 @@ class Session:
         self.transcript = []
         self.context_used = 0
         self.compactions = 0
+        self.arquivos = {}
+
+    def arquivo(self, chave: str):
+        """Planilha anexada, pelo id ou pelo nome (o modelo às vezes usa o nome)."""
+        chave = (chave or "").strip()
+        if chave in self.arquivos:
+            return self.arquivos[chave]
+        for pl in self.arquivos.values():
+            if pl.nome.lower() == chave.lower():
+                return pl
+        if len(self.arquivos) == 1:
+            return next(iter(self.arquivos.values()))
+        raise ValueError(f"arquivo '{chave}' não encontrado; anexados: "
+                         + (", ".join(f"{p.nome} (id {p.id})" for p in self.arquivos.values()) or "nenhum"))
 
     def state(self) -> dict:
         limite = main_client.effective_context
         return {
             "think": self.think,
+            "debate": self.debate,
+            "debate_rodadas": self.debate_rodadas,
+            "debate_rodadas_max": config.DEBATE_ROUNDS_LIMIT,
+            "arquivos": [{"id": p.id, "nome": p.nome} for p in self.arquivos.values()],
             "busy": self.busy,
             "transcript": self.transcript,
             "research": [r.as_dict() for r in reversed(self.research)],
@@ -281,7 +345,30 @@ async def compact(s: Session, emit: Emit) -> None:
 # Um turno: pergunta do usuário -> (pesquisas) -> resposta
 # --------------------------------------------------------------------------
 
-async def run_turn(s: Session, pergunta: str, emit: Emit) -> None:
+def _consultar_planilha(s: Session, args: dict) -> str:
+    try:
+        pl = s.arquivo(str(args.get("arquivo") or ""))
+        return planilha.consultar(
+            pl, str(args.get("operacao") or ""), aba=args.get("aba"), coluna=args.get("coluna"),
+            operador=args.get("operador"), valor=args.get("valor"), por=args.get("por"),
+            funcao=args.get("funcao"), inicio=args.get("inicio"), fim=args.get("fim"),
+            ordem=args.get("ordem"), limite=args.get("limite"),
+        )
+    except (ValueError, TypeError) as exc:
+        return f"Consulta inválida: {exc}. Corrija os parâmetros e tente de novo."
+
+
+def _contexto_debate(s: Session, pergunta: str, rascunho: str, desde: int) -> str:
+    """O que os debatedores leem: fichas das planilhas, consultas e pesquisas deste turno e o rascunho."""
+    partes = [planilha.ficha(p) for p in s.arquivos.values()]
+    resultados = [m["content"] for m in s.messages[desde:] if m.get("role") == "tool" and m.get("content")]
+    if resultados:
+        partes.append("Resultados das consultas e pesquisas feitas pelo agente neste turno:\n" + "\n\n".join(resultados))
+    partes.append(f"Rascunho de resposta do agente (ponto de partida, pode estar errado):\n{rascunho}")
+    return "\n\n".join(partes)
+
+
+async def run_turn(s: Session, pergunta: str, emit: Emit, anexos: list[str] | None = None) -> None:
     s.busy = True
     s.cancel.clear()
     s.last_used = time.time()
@@ -301,24 +388,52 @@ async def run_turn(s: Session, pergunta: str, emit: Emit) -> None:
             await compact(s, emit)
 
         tamanho_antes = len(s.messages)
-        s.messages.append({"role": "user", "content": pergunta})
-        s.transcript.append({"role": "user", "content": pergunta})
+        # Planilhas anexadas nesta mensagem: a ficha vai junto do texto do
+        # usuário (a conversa só cresce no fim; nada é inserido antes).
+        novas = [s.arquivos[i] for i in (anexos or []) if i in s.arquivos]
+        conteudo_usuario = pergunta
+        if novas:
+            conteudo_usuario += "\n\n" + "\n\n".join(
+                f"<planilha_anexada>\n{planilha.ficha(p)}\n</planilha_anexada>" for p in novas)
+        s.messages.append({"role": "user", "content": conteudo_usuario})
+        s.transcript.append({"role": "user", "content": pergunta, "anexos": [p.nome for p in novas]})
         turno = {"conversa": new_counter(), "resumos": new_counter()}
         pesquisas: list[research.ResearchResult] = []
         resposta = ""
 
+        # Análise de planilha costuma pedir mais consultas que uma pesquisa.
+        max_rodadas = config.MAX_TOOL_ROUNDS + (config.PLANILHA_EXTRA_ROUNDS if s.arquivos else 0)
         try:
-            for rodada in range(config.MAX_TOOL_ROUNDS + 1):
+            for rodada in range(max_rodadas + 1):
                 # Na última rodada o modelo é obrigado a responder com o que já tem.
                 conteudo, tool_calls, uso, interrompido = await _stream(
-                    s, emit, permitir_ferramentas=rodada < config.MAX_TOOL_ROUNDS
+                    s, emit, permitir_ferramentas=rodada < max_rodadas
                 )
                 add_usage(turno["conversa"], uso.as_dict())
                 if interrompido or not tool_calls:
                     resposta = conteudo + ("\n\n_(interrompido)_" if interrompido else "")
+                    if s.debate and conteudo and not interrompido:
+                        # Modo debate: a resposta acima vira rascunho; proponente,
+                        # crítico e juiz partem dela até um acordo.
+                        await emit({"type": "debate_start", "rounds": s.debate_rodadas})
+                        # O debate foi feito para problemas técnicos ("quando couber, código"):
+                        # numa análise do chat, código e "dados simulados" são ruído e dado falso
+                        # (teste de 01/12: o proponente inventou valores num exemplo em pandas).
+                        problema = (f"{pergunta}\n\nRegras da resposta: texto para o usuário, em português; "
+                                    "NÃO escreva código, a menos que a pergunta peça código; use somente os "
+                                    "números e fatos do contexto (consultas, planilhas, pesquisas), sem inventar, "
+                                    "simular ou arredondar valores.")
+                        d = await debate.debater(problema, _contexto_debate(s, pergunta, conteudo, tamanho_antes),
+                                                 s.debate_rodadas, emit)
+                        if d.rodadas and not d.erro:
+                            resposta = d.relatorio()
+                        else:
+                            resposta = conteudo + f"\n\n_(o debate não terminou: {d.erro or 'sem rodadas'})_"
+                        await emit({"type": "delta", "text": resposta})
                     # Mesmo interrompida, a resposta parcial entra no histórico:
-                    # assim a conversa continua só crescendo no fim.
-                    s.messages.append({"role": "assistant", "content": conteudo or "(interrompido)"})
+                    # assim a conversa continua só crescendo no fim. No modo
+                    # debate entra só a versão final (o rascunho não).
+                    s.messages.append({"role": "assistant", "content": resposta if s.debate else (conteudo or "(interrompido)")})
                     break
 
                 s.messages.append({"role": "assistant", "content": conteudo or None, "tool_calls": tool_calls})
@@ -328,7 +443,11 @@ async def run_turn(s: Session, pergunta: str, emit: Emit) -> None:
                     except json.JSONDecodeError:
                         args = {}
                     nome = chamada["function"]["name"]
-                    if nome not in ("web_research", "fetch_url", "buscar_documentos"):
+                    if nome == "consultar_planilha":
+                        await emit({"type": "tool", "kind": "planilha",
+                                    "query": f"{args.get('operacao', '?')} {args.get('coluna') or args.get('por') or ''}".strip()})
+                        conteudo_tool = _consultar_planilha(s, args)
+                    elif nome not in ("web_research", "fetch_url", "buscar_documentos"):
                         conteudo_tool = f"Ferramenta desconhecida: {nome}"
                     else:
                         if nome == "buscar_documentos":

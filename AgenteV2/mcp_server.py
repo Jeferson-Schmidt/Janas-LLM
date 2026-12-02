@@ -167,7 +167,7 @@ async def debater(problema: str, contexto: str = "", max_rodadas: int = config.D
     Args:
         problema: o problema ou a pergunta a resolver, completo, com objetivos e restrições.
         contexto: material de apoio opcional (trecho de código, requisitos, dados), como texto.
-        max_rodadas: rodadas no máximo (proponente, crítico e juiz em cada), de 1 a 5.
+        max_rodadas: rodadas no máximo (proponente, crítico e juiz em cada), de 1 a 10.
     """
     resultado = await debate.debater(problema, contexto, max_rodadas, _emissor(ctx))
     return resultado.relatorio()
