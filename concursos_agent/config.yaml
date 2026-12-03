@@ -1,0 +1,27 @@
+# Filtros e opções do agente de editais (gravado pela interface web;
+# os comentários originais estão em config.yaml.example).
+salario_minimo: 10000.0
+orgaos_incluir: []
+orgaos_excluir:
+- Prefeitura*
+ufs:
+- RS
+- SC
+incluir_nacionais: true
+niveis:
+- superior
+termos_excluir:
+- mestrado
+- mestrando
+- doutorado
+- doutorando
+- pós-graduação
+- bolsista
+- oferta de bolsas
+- estágio
+- estagiário
+max_extracoes_por_execucao: 100
+intervalo_requisicoes: 3.0
+avisar_lista_vazia: false
+limpar_vencidos_apos_dias: 7
+limpar_revisao_apos_dias: 30

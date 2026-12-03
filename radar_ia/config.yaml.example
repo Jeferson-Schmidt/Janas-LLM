@@ -1,0 +1,58 @@
+# Configuração do Radar de IA (gravada pela interface web; comentários em config.yaml.example).
+fontes:
+- arxiv
+- hf_papers
+- openalex
+- laboratorios
+- noticias
+temas:
+  LLMs e agentes: 'modelos de linguagem grandes, raciocínio, agentes autônomos, uso de ferramentas, planejamento, multiagentes,
+    debate entre agentes, alinhamento e avaliação de LLMs. palavras: llm, language model, reasoning, agent, agentic, tool
+    use, chain-of-thought, multi-agent, instruction tuning, rlhf, alignment'
+  RAG e busca: 'geração aumentada por recuperação, busca semântica, embeddings, bancos vetoriais, reranking, memória de longo
+    prazo. palavras: retrieval, rag, retrieval-augmented, embedding, vector database, reranker, dense retrieval, search'
+  Modelos locais e eficiência: 'inferência eficiente, quantização, mistura de especialistas, decodificação especulativa, modelos
+    pequenos, execução em CPU/GPU doméstica. palavras: quantization, mixture of experts, moe, speculative decoding, distillation,
+    efficient inference, kv cache, small language model, on-device, pruning'
+  Multimodal e visão: 'modelos multimodais, visão computacional, vídeo, áudio, geração de imagens. palavras: multimodal, vision-language,
+    vlm, image, video, diffusion, speech, audio'
+arxiv_categorias:
+- cs.AI
+- cs.CL
+- cs.LG
+- cs.CV
+- cs.IR
+veiculos_confiaveis:
+- Nature
+- =Science
+- Science Advances
+- Science Robotics
+- Proceedings of the National Academy of Sciences
+- Journal of Machine Learning Research
+- Transactions on Machine Learning Research
+- Transactions on Pattern Analysis and Machine Intelligence
+- ACM Computing Surveys
+- =Artificial Intelligence
+- Neural Information Processing Systems
+- NeurIPS
+- International Conference on Machine Learning
+- International Conference on Learning Representations
+- Association for Computational Linguistics
+- Empirical Methods in Natural Language Processing
+- Computer Vision and Pattern Recognition
+- International Conference on Computer Vision
+- AAAI Conference
+- International Joint Conference on Artificial Intelligence
+- Transactions of the Association for Computational Linguistics
+- =Computational Linguistics
+avaliar_por_tipo:
+  artigo: 30
+  publicado: 10
+  laboratorio: 12
+  noticia: 10
+max_destaques: 8
+nota_minima: 7.0
+intervalo_requisicoes: 3.0
+avisar_lista_vazia: false
+guardar_nao_enviados_dias: 21
+guardar_enviados_dias: 120

@@ -6,7 +6,7 @@ Workspace independente para instalar e avaliar o projeto upstream [prabanta-dev/
 
 - AMD Ryzen 9 7900X, 12 núcleos / 24 threads
 - 32 GB DDR5 (2 x 16 GB), atualmente a 4800 MHz por estabilidade. DDR5-6000 causou travamento; não reative EXPO/6000 sem uma decisão explícita.
-- NVIDIA GeForce RTX 5070, 12 GB de VRAM, driver 616.92; Vulkan enumera a GPU em API 1.4.351
+- NVIDIA GeForce RTX 5070, 12 GB de VRAM, driver 621.47 (em 03/12/2026); o Janas a usa por Vulkan
 - NVMe de 4 TB; cerca de 599 GB livres no momento da coleta
 - Windows 11 Pro, build 26200
 
@@ -63,7 +63,7 @@ Se o TUI mostrar símbolos corrompidos ou linhas rolando no terminal integrado d
 wt.exe -w new -d "D:\Janas LLM" cmd.exe /k "D:\Janas LLM\scripts\run-chat-window.cmd"
 ```
 
-Esse lançador usa UTF-8 apenas na nova janela e inicia o Qwen3.6-35B-A3B em CPU-only, com a reserva de 8 GiB.
+Esse lançador usa UTF-8 apenas na nova janela e inicia o Qwen3.6-35B-A3B com a GPU (padrão desde 03/12/2026) e a reserva de 8 GiB. Para só a CPU, descomente `set "JANAS_GPU=0"` no `run-chat-window.cmd`.
 
 Para baixar o Qwen3-Next-80B-A3B convertido (cerca de 49,4 GB) para o NVMe, execute em PowerShell na pasta `D:\Janas LLM`:
 
@@ -71,7 +71,7 @@ Para baixar o Qwen3-Next-80B-A3B convertido (cerca de 49,4 GB) para o NVMe, exec
 .\bin\janas\janas-get.exe qwen3-next-80b-a3b --dir .\models
 ```
 
-O download é verificado por SHA-256. Depois, para usar a página web com o 80B (por padrão em CPU-only):
+O download é verificado por SHA-256. Depois, para usar a página web com o 80B (com a GPU, como o 35B):
 
 ```powershell
 .\scripts\run-chat-web.ps1 -Model qwen3-next-80b-a3b-q
@@ -81,10 +81,11 @@ No `run-chat-web.ps1` o nome do 80B termina em `-q` de propósito: ele seleciona
 
 **Os dois modelos grandes foram testados e funcionam neste PC: Qwen3.6-35B-A3B e Qwen3-Next-80B-A3B.** O contexto padrão do `run-chat-web.ps1` é 65.536 tokens; use `-Context 8192` (ou 4096/16384) para reduzi-lo.
 
-Para permitir que o Janas use a RTX 5070, passe o switch `-Gpu` (equivalente a `-Gpu:$true`); `-Gpu:$false` força CPU-only:
+Desde 03/12/2026 o `run-chat-web.ps1` usa a RTX 5070 **por padrão**: com a GPU, o 35B lê prompts e gera respostas **cerca de 2 a 2,5 vezes mais rápido** neste PC (veja "GPU e limitações"). Para forçar só a CPU (`--no-gpu`), passe `-CpuOnly` (ou `-Gpu:$false`). O `-Gpu` continua aceito, mas não muda nada:
 
 ```powershell
-.\scripts\run-chat-web.ps1 -Model qwen3-next-80b-a3b-q -Gpu
+.\scripts\run-chat-web.ps1             # GPU (padrão)
+.\scripts\run-chat-web.ps1 -CpuOnly    # só a CPU
 ```
 
 ### Cache de especialistas (`-Cache`)
@@ -107,7 +108,7 @@ Exemplo: com 16,7 GiB disponíveis, o máximo é 10,6 GiB. Para poder usar mais,
 
 Os limites tornam um travamento muito improvável, mas não impossível: se outro programa crescer muito depois que o servidor iniciou, o Windows passa a usar o arquivo de paginação e tudo fica lento. Nesse caso, reinicie o janas-server com um `-Cache` menor.
 
-O modelo roda na CPU, na RAM e no SSD: os pesos ficam no NVMe e os especialistas mais usados ficam em cache na RAM. A GPU não carrega o modelo; com `-Gpu` o Janas só a usa nas etapas em que mede ganho, principalmente na leitura do prompt (o "fast prompt", que manda blocos do prompt para a GPU). A geração de cada token continua na CPU. O script não baixa modelos por conta própria.
+O modelo roda na GPU, na CPU, na RAM e no SSD, com os pesos em três níveis. Todos os pesos ficam no NVMe. Os especialistas mais usados ficam em cache na RAM (`-Cache`). Com a GPU (padrão), os mais usados de todos ficam também na VRAM. Os detalhes estão em "GPU e limitações". O script não baixa modelos por conta própria.
 
 O chat pula a calibração automática por padrão para começar diretamente; passe `-Tune` para solicitar essa medição explicitamente.
 
@@ -119,7 +120,7 @@ Se o TUI do terminal integrado repetir linhas ou exibir caracteres corrompidos, 
 .\scripts\run-chat-web.ps1
 ```
 
-Abra `http://127.0.0.1:8080/test`. O servidor escuta apenas neste PC, reserva 8 GiB, não salva conversas (`--no-store`) e não inicia ferramentas MCP. Sem `-Gpu` usa CPU-only; com `-Gpu` seleciona a GPU discreta. Em `Settings`, selecione `off` em `Reasoning` para respostas diretas. Para encerrar, pressione Ctrl+C no terminal onde o servidor está rodando.
+Abra `http://127.0.0.1:8080/test`. O servidor escuta apenas neste PC, reserva 8 GiB, não salva conversas (`--no-store`) e não inicia ferramentas MCP. Seleciona a GPU discreta, que executa o modelo; com `-CpuOnly`, usa só a CPU. Em `Settings`, selecione `off` em `Reasoning` para respostas diretas. Para encerrar, pressione Ctrl+C no terminal onde o servidor está rodando.
 
 Para uma comparação explicitamente sem GPU:
 
@@ -139,9 +140,38 @@ O 35B e o 80B já foram validados no chat; o benchmark mede a velocidade de cada
 
 ## GPU e limitações
 
-O Janas executa o modelo na CPU, com os pesos no SSD e o cache de especialistas na RAM. A GPU é opcional: ele usa Vulkan, não CUDA, e escolhe por medição quais etapas delegar a ela (sobretudo a leitura de prompts). Segundo a documentação do próprio Janas (`bin/janas/docs/hardware.md`), o "fast prompt" ainda não havia sido confirmado em GPUs discretas; se as respostas saírem estranhas com `-Gpu`, `JANAS_GPU_FAST_PROMPT=0` desliga esse caminho. Vulkan reconhecer a RTX 5070 não garante que todos os requisitos específicos do Janas passem. Após instalar, execute o `vkcheck` incluído no pacote, se presente. O suporte desta RTX 5070 não foi validado diretamente nos benchmarks publicados pelo repositório; confirme com o `vkcheck` e `janas-bench` locais.
+Versão em uso: **Janas v2026.11.28**. O Janas usa a GPU por **Vulkan**, não CUDA. O `run-chat-web.ps1`, o `run-chat.ps1`, o `run-benchmark.ps1`, o `run-chat-window.cmd` e os `run-daily.ps1` do `concursos_agent` e do `radar_ia` usam a GPU por padrão. Com `-CpuOnly`, o script passa `--no-gpu` e tudo roda na CPU. Exceção: o `test-mcp.ps1` da raiz passa `--no-gpu` sempre.
 
-A primeira etapa é nativa no Windows, sem Docker: reduz variáveis e preserva o caminho direto ao NVMe e ao driver Vulkan. O `vkcheck` passou com o driver NVIDIA 616.92. O primeiro `janas-bench` com GPU terminou sem produzir métricas finais; não use esse relatório como resultado de desempenho. A comparação CPU-only ainda não foi executada.
+### O que a RTX 5070 faz
+
+Desde a versão de 24/10/2026 ("*a card with memory of its own runs the whole model*", no `bin/janas/ChangeLog.md`), uma GPU com memória própria executa o modelo, e não só a leitura do prompt:
+
+- **Cada etapa roda inteira na placa,** uma submissão por etapa: a leitura do prompt em blocos, a conferência dos tokens adivinhados pelo bloco MTP e a geração de cada token. A descrição do modelo, no início do servidor, diz "*GPU present (active: every pass whole on the card, once the first one runs there)*". "*Once the first one runs there*" quer dizer que isso é uma previsão até a primeira etapa de fato rodar na placa.
+- **Na VRAM ficam o estado da conversa** (as chaves e valores da atenção e os estados das camadas recorrentes do Qwen3-Next e do Qwen3.6), os buffers de trabalho **e uma faixa ("tier") dos especialistas mais usados**. O tamanho da faixa é o que sobra de cerca de 85% da VRAM, tirando o que o Janas já ocupou e 1 GiB de folga.
+- **Os especialistas que não cabem na faixa** são calculados pela CPU, entre uma camada e outra. Eles vêm do cache na RAM, ou do SSD quando não estão no cache, e a GPU soma os resultados.
+- **Os pesos ficam, portanto, em três níveis:** VRAM (os mais usados de todos), RAM (o cache de especialistas, `-Cache`) e NVMe (todos). A CPU e o SSD continuam trabalhando: num prompt de 1.286 tokens, foram ~58 s de CPU em 6 s de leitura e 6,7 GB lidos do disco.
+
+### Medido neste PC (Qwen3.6-35B-A3B, contexto 65.536)
+
+| | Só CPU (`janas-bench`, 01/12/2026) | Com a GPU (logs do janas-server, 03/12/2026) |
+|---|---|---|
+| Leitura do prompt | 89-96 tok/s | **214-256 tok/s** (prompts de 1.000 a 2.500 tokens) |
+| Geração | ~28 tok/s (com MTP) | **31-67 tok/s**, a maioria entre 55 e 67 |
+| 1º token de um prompt de ~1.300 tokens | ~14 s | **~6 s** |
+
+A geração varia mais com a GPU, porque depende de quantos especialistas de cada token estão na faixa da VRAM e de quantos ficam com a CPU. O 80B ainda não foi medido com a GPU. Para uma medição de referência, rode o `janas-bench` com a GPU e com o PC ocioso (`.\scripts\run-benchmark.ps1 -Model qwen3.6-35b-a3b`). O primeiro `janas-bench` com GPU, feito numa versão antiga, terminou sem métricas e não vale como resultado.
+
+### Cuidados
+
+- **A resposta não é idêntica à do modo só CPU:** a GPU soma as normas e a atenção em outra ordem, então o texto pode divergir depois de alguns tokens. Isso é esperado e não é erro.
+- **Uso de memória:** a VRAM fica ocupada enquanto o servidor roda, e jogos ou outros programas de GPU disputam essa memória. Com `-Embeddings`, o modelo de embeddings ocupa a RAM.
+- **Ajustes, se algo der errado:**
+  - `JANAS_GPU_WHOLE=0`: volta ao modo antigo, em que a GPU divide cada produto com a CPU;
+  - `JANAS_GPU_TIER=0`: desliga a faixa de especialistas na VRAM;
+  - `JANAS_GPU_TIER_MB=<n>`: fixa o tamanho da faixa;
+  - `JANAS_GPU_FAST_PROMPT=0`: desliga o caminho rápido do prompt.
+- **Validação:** o `vkcheck` e o `gpu_check` do pacote (`bin/janas`) conferem se a placa calcula o mesmo que a CPU. Pelo `bin/janas/docs/hardware.md`, placas discretas ainda são pouco testadas pelo projeto; a RTX 5070 não aparece nos relatórios publicados.
+- **Tudo roda nativo no Windows, sem Docker,** com acesso direto ao NVMe e ao driver Vulkan.
 
 ## Agente com pesquisa na internet (AgenteV2)
 

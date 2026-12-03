@@ -60,7 +60,7 @@ Tailscale                   endereço fixo para a 8090 (opcional, configurado um
 ```powershell
 .\scripts\run-chat-web.ps1 -Model qwen3.6-35b-a3b
 # ou o 80B: .\scripts\run-chat-web.ps1 -Model qwen3-next-80b-a3b-q
-# -Gpu deixa o Janas usar a GPU onde ele medir ganho (principalmente na leitura de prompts)
+# usa a RTX 5070 por padrão (~2-2,5x mais rápido que só a CPU); -CpuOnly força só a CPU
 ```
 
 Espere o servidor terminar de carregar. O primeiro pedido depois de iniciar é mais lento, porque o cache de especialistas ainda está enchendo.

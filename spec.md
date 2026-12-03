@@ -2,7 +2,7 @@
 
 Memória do trabalho neste projeto. Leia antes de agir e atualize ao terminar cada etapa. A infraestrutura está em [infra.md](infra.md).
 
-Última atualização: 2026-11-30
+Última atualização: 2026-12-03
 
 ## Objetivo
 
@@ -28,7 +28,9 @@ Ambiente restaurado depois da perda de arquivos de 31/10. Os dois modelos e o Ag
 ## Falta fazer
 
 - [ ] Decidir o contexto padrão (ver "Decisões em aberto").
-- [ ] Rodar `janas-bench` com a GPU, comparando com a CPU.
+- [x] Janas atualizado pelo usuário para a **v2026.11.28** (30/11). Com `-Gpu`, a RTX 5070 roda cada passo inteiro, com uma faixa de especialistas na VRAM (desde a versão de 24/10). Medido nos logs do servidor em 03/12: 35B lê 214-256 tok/s e gera 31-67 tok/s, contra 89-96 e ~28 só na CPU. README atualizado (seção "GPU e limitações").
+- [ ] Rodar `janas-bench` com a GPU (35B e 80B) para ter uma medição de referência com o PC ocioso; o 80B com GPU ainda não foi medido.
+- [x] GPU por padrão (decisão do usuário, 03/12: "sempre que puder coloque para rodar com a gpu"). `run-chat-web.ps1` usa a GPU sem flag (`-CpuOnly` ou `-Gpu:$false` forçam a CPU; `-Gpu` segue aceito); `run-chat-window.cmd` não define mais `JANAS_GPU=0`. Os `run-daily.ps1` do `concursos_agent` e do `radar_ia` herdam a GPU. `run-chat.ps1` e `run-benchmark.ps1` já usavam. Exceção: `test-mcp.ps1` (raiz) passa `--no-gpu` sempre.
 - [ ] Testar a interface web do AgenteV2 e o servidor MCP pelo Cline (até aqui só foi verificado que carregam).
 - [ ] Testar uma pesquisa que abra uma página dinâmica no Chromium.
 - [ ] Testar o 35B pelo AgenteV2.
@@ -47,6 +49,8 @@ Ambiente restaurado depois da perda de arquivos de 31/10. Os dois modelos e o Ag
 ## Projetos que usam o Janas
 
 - **`concursos_agent/`** (agente diário de editais de concursos): primeira versão implementada em 01/12 (PCI Concursos + extração no 35B + validação + SQLite + Telegram + interface web na 8091 + 28 testes). Plano e decisões em `concursos_agent\CLAUDE.md`, uso no `README.md` dele. Fora do git (`.gitignore`). Venv, banco e scripts próprios; compartilha só o janas-server, que atende um pedido por vez. Pendente: Telegram no `.env`, filtros, agendamento.
+
+- **`radar_ia/`** (Radar de IA, 03/12): artigos do arXiv e do HF Daily Papers, publicados (OpenAlex, veículos confiáveis), blogs dos laboratórios e notícias, avaliados pelo 35B (pré-seleção com embeddings) e enviados diariamente pelo Telegram (o mesmo bot do agente de editais). Interface na 8092. Fora do git. Detalhes em `radar_ia\CLAUDE.md` e no `README.md` dele.
 
 ## Decisões em aberto
 

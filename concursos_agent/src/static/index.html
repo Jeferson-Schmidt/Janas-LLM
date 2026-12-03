@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agente de editais</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1c2330; --muted:#5f6b7c; --line:#dde2e8; --accent:#1f6feb;
+          --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e; --chip:#eef2f7; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f141a; --card:#161c24; --text:#e6edf3; --muted:#8b97a6; --line:#2a3340; --accent:#4c8dff;
+            --ok:#3fb950; --warn:#d29922; --bad:#f85149; --chip:#1f2732; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;
+           padding:14px 20px; border-bottom:1px solid var(--line); background:var(--card); }
+  header h1 { font-size:18px; margin:0; }
+  .pills { display:flex; gap:8px; flex-wrap:wrap; font-size:13px; }
+  .pill { padding:3px 10px; border-radius:99px; background:var(--chip); color:var(--muted); }
+  .pill.ok { color:var(--ok); } .pill.bad { color:var(--bad); }
+  nav { display:flex; gap:4px; padding:10px 20px 0; flex-wrap:wrap; }
+  nav button { border:0; background:none; color:var(--muted); padding:8px 12px; border-radius:8px 8px 0 0;
+               cursor:pointer; font:inherit; border-bottom:2px solid transparent; }
+  nav button.on { color:var(--text); border-bottom-color:var(--accent); font-weight:600; }
+  main { padding:16px 20px 40px; max-width:1100px; margin:0 auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  input, select, textarea { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line);
+                            border-radius:8px; padding:7px 10px; }
+  button.b { font:inherit; border:1px solid var(--line); background:var(--card); color:var(--text);
+             border-radius:8px; padding:7px 14px; cursor:pointer; }
+  button.p { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button:disabled { opacity:.5; cursor:default; }
+  .ed { border-top:1px solid var(--line); padding:12px 0; }
+  .ed:first-child { border-top:0; }
+  .ed h3 { margin:0 0 4px; font-size:15px; }
+  .meta { color:var(--muted); font-size:13px; }
+  .tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:99px; background:var(--chip); margin-right:4px; }
+  .tag.novo, .tag.pendente { color:var(--accent); } .tag.notificado { color:var(--ok); }
+  .tag.revisao_manual { color:var(--warn); } .tag.descartado { color:var(--muted); }
+  ul.cargos { margin:6px 0; padding-left:18px; font-size:14px; }
+  .aviso { color:var(--warn); font-size:13px; }
+  pre { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px; white-space:pre-wrap;
+        font:12.5px/1.45 ui-monospace, Consolas, monospace; max-height:460px; overflow:auto; }
+  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:4px 16px; }
+  .hint { color:var(--muted); font-size:13px; }
+  .empty { color:var(--muted); padding:18px 0; text-align:center; }
+  a { color:var(--accent); }
+  #login { max-width:420px; margin:60px auto; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<div id="login" class="card hidden">
+  <h2 style="margin-top:0">Agente de editais</h2>
+  <p class="hint">Cole o token de acesso (aparece ao iniciar o run-web.ps1, ou em data\.token).</p>
+  <div class="row"><input id="tok" type="password" style="flex:1" placeholder="token"><button class="b p" onclick="entrar()">Entrar</button></div>
+  <p id="loginErr" class="aviso"></p>
+</div>
+
+<div id="app" class="hidden">
+<header>
+  <h1>Agente de editais</h1>
+  <div class="pills" id="pills"></div>
+</header>
+<nav id="tabs">
+  <button data-t="lista" class="on">Editais</button>
+  <button data-t="revisao">Revisão manual</button>
+  <button data-t="filtros">Filtros</button>
+  <button data-t="executar">Executar</button>
+  <button data-t="listas">Listas enviadas</button>
+</nav>
+<main>
+  <section id="t-lista">
+    <div class="card">
+      <div class="row">
+        <select id="fStatus">
+          <option value="">Todos</option><option value="novo">Novos</option><option value="pendente">Pendentes</option>
+          <option value="notificado">Notificados</option><option value="descartado">Descartados</option>
+        </select>
+        <input id="fBusca" placeholder="Buscar órgão, cargo ou banca" style="flex:1; min-width:200px">
+        <label style="margin:0" title="Vencidos ainda não apagados pela limpeza automática"><input id="fVenc" type="checkbox"> vencidos</label>
+        <label style="margin:0" title="Editais lidos que não passam nos seus filtros (ex.: DOU de outros estados)"><input id="fFora" type="checkbox"> fora dos filtros</label>
+        <button class="b" onclick="carregarEditais()">Atualizar</button>
+      </div>
+    </div>
+    <div class="card" id="listaEditais"></div>
+  </section>
+
+  <section id="t-revisao" class="hidden">
+    <div class="card">
+      <p class="hint" style="margin-top:0">Editais cujo prazo final não foi confirmado no texto. Confira no link e informe o prazo
+        (ele entra na próxima lista) ou descarte. Só os que passam nos seus filtros.
+        <label style="display:inline; margin-left:8px"><input id="rFora" type="checkbox"> mostrar fora dos filtros</label></p>
+      <div id="listaRevisao"></div>
+    </div>
+  </section>
+
+  <section id="t-filtros" class="hidden">
+    <div class="card">
+      <label style="margin-top:0">Fontes consultadas</label>
+      <div class="row" id="cFontes">
+        <label style="margin:0"><input type="checkbox" value="pci"> PCI Concursos</label>
+        <label style="margin:0"><input type="checkbox" value="legalle"> Legalle</label>
+        <label style="margin:0"><input type="checkbox" value="objetiva"> Objetiva</label>
+        <label style="margin:0"><input type="checkbox" value="fepese"> FEPESE</label>
+        <label style="margin:0" title="Precisa de INLABS_EMAIL e INLABS_SENHA no .env"><input type="checkbox" value="dou"> DOU (INLABS)</label>
+      </div>
+      <div class="grid">
+        <div><label>Salário mínimo (R$) — algum cargo precisa pagar isso</label><input id="cSal" type="number" min="0" step="100" placeholder="sem filtro"></div>
+        <div><label>UFs (siglas separadas por vírgula; vazio = Brasil)</label><input id="cUfs" placeholder="RS, SC"></div>
+        <div><label>Níveis (vírgula; vazio = todos)</label><input id="cNiv" placeholder="superior, médio"></div>
+        <div><label>Editais lidos pelo modelo por execução</label><input id="cMax" type="number" min="1"></div>
+        <div><label>Apagar vencidos há mais de (dias; 0 = no dia seguinte)</label><input id="cLimp" type="number" min="0"></div>
+        <div><label>Apagar revisão manual parada há mais de (dias)</label><input id="cLimpRev" type="number" min="1"></div>
+      </div>
+      <label>Órgãos a incluir (um por linha; use * como coringa, ex.: TRT*). Vazio = todos</label>
+      <textarea id="cInc" rows="3" style="width:100%"></textarea>
+      <label>Órgãos a excluir (um por linha)</label>
+      <textarea id="cExc" rows="3" style="width:100%"></textarea>
+      <label>Termos que indicam que não é emprego (título ou cargo; um por linha)</label>
+      <textarea id="cTer" rows="3" style="width:100%"></textarea>
+      <div class="row" style="margin-top:10px">
+        <label style="margin:0"><input id="cNac" type="checkbox"> incluir concursos nacionais quando houver filtro de UF</label>
+        <label style="margin:0" title="Ex.: concurso federal com sede no DF e prova em Porto Alegre"><input id="cProv" type="checkbox"> incluir concursos com prova nas UFs do filtro</label>
+        <label style="margin:0"><input id="cVazia" type="checkbox"> avisar no Telegram mesmo sem novidades</label>
+      </div>
+      <div class="row" style="margin-top:14px"><button class="b p" onclick="salvarConfig()">Salvar filtros</button><span id="cMsg" class="hint"></span></div>
+      <p class="hint">Os filtros valem na próxima execução, inclusive para editais já lidos e ainda não enviados.</p>
+    </div>
+  </section>
+
+  <section id="t-executar" class="hidden">
+    <div class="card">
+      <div class="row">
+        <button class="b p" id="btnRun" onclick="executar(true)">Executar agora e enviar</button>
+        <button class="b" id="btnDry" onclick="executar(false)">Executar sem enviar</button>
+        <button class="b" id="btnReler" onclick="executar(false, true)" title="Relê os editais cuja extração falhou; não envia nada">Reler falhas</button>
+        <label style="margin:0">máx. editais <input id="runMax" type="number" min="1" style="width:80px" placeholder="config"></label>
+        <button class="b" onclick="testarTelegram()">Testar Telegram</button>
+        <span id="runMsg" class="hint"></span>
+      </div>
+      <p class="hint">O janas-server precisa estar ligado (a execução agendada liga sozinha pelo run-daily.ps1). Cada edital leva ~30 s no 35B.</p>
+      <pre id="runLog" class="hidden"></pre>
+    </div>
+    <div class="card"><h3 style="margin-top:0">Execuções anteriores</h3><div id="historico"></div></div>
+  </section>
+
+  <section id="t-listas" class="hidden">
+    <div class="card row"><select id="selLista" onchange="abrirLista()" style="min-width:260px"></select></div>
+    <div class="card"><pre id="txtLista">Nenhuma lista ainda.</pre></div>
+  </section>
+</main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const br = iso => iso ? iso.split('-').reverse().join('/') : '?';
+const reais = v => v ? 'R$ ' + Number(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2}) : '';
+const NOMES = {novo:'novo', pendente:'pendente', notificado:'notificado', descartado:'descartado', revisao_manual:'revisão manual'};
+
+async function api(caminho, opcoes = {}) {
+  const r = await fetch(caminho, {headers: {'Content-Type': 'application/json'}, ...opcoes});
+  if (r.status === 401) { mostrarLogin(); throw new Error('não autenticado'); }
+  const corpo = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(corpo.detail || corpo.erro || r.statusText);
+  return corpo;
+}
+
+function mostrarLogin() { $('app').classList.add('hidden'); $('login').classList.remove('hidden'); }
+async function entrar(token) {
+  try {
+    await api('/api/login', {method: 'POST', body: JSON.stringify({token: token ?? $('tok').value})});
+    $('login').classList.add('hidden'); $('app').classList.remove('hidden'); iniciar();
+  } catch (e) { $('loginErr').textContent = 'Token incorreto.'; mostrarLogin(); }
+}
+
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hidden', s.id !== 't-' + b.dataset.t));
+  ({lista: carregarEditais, revisao: carregarRevisao, filtros: carregarConfig, executar: carregarHistorico, listas: carregarListas})[b.dataset.t]();
+});
+
+async function carregarEstado() {
+  const e = await api('/api/estado');
+  const c = e.contagem || {};
+  $('pills').innerHTML = [
+    `<span class="pill ${e.janas.online ? 'ok' : 'bad'}">janas-server: ${e.janas.online ? esc(e.janas.modelo) : 'desligado'}</span>`,
+    `<span class="pill ${e.telegram ? 'ok' : 'bad'}">Telegram: ${e.telegram ? 'configurado' : 'falta o .env'}</span>`,
+    `<span class="pill">${(c.novo || 0) + (c.pendente || 0)} a enviar · ${c.notificado || 0} enviados · ${c.revisao_manual || 0} em revisão</span>`,
+    e.rodando ? '<span class="pill ok">executando…</span>' : '',
+  ].join('');
+}
+
+function cartao(e, revisao = false) {
+  const cargos = (e.cargos || []).slice(0, 8).map(c =>
+    `<li>${esc(c.nome)}${c.salario ? ' — ' + reais(c.salario) : ''}${c.vagas ? ` — ${c.vagas} vaga(s)` : c.cadastro_reserva ? ' — cadastro reserva' : ''}${c.escolaridade ? ` <span class="meta">(${esc(c.escolaridade)})</span>` : ''}</li>`).join('');
+  const mais = (e.cargos || []).length > 8 ? `<li class="meta">… e mais ${(e.cargos.length - 8)} cargo(s)</li>` : '';
+  const acoes = revisao
+    ? `<div class="row" style="margin-top:8px"><input type="date" id="pz${e.id}"><button class="b p" onclick="definirPrazo(${e.id})">Definir prazo</button><button class="b" onclick="alterar(${e.id}, 'descartar')">Descartar</button></div>`
+    : e.status === 'descartado' ? `<button class="b" onclick="alterar(${e.id}, 'reativar')">Reativar</button>`
+    : e.status !== 'notificado' ? `<button class="b" onclick="alterar(${e.id}, 'descartar')">Descartar</button>` : '';
+  return `<div class="ed">
+    <h3>${esc(e.orgao)} <span class="meta">(${esc(e.uf || '?')})</span>${e.dentro_dos_filtros === false ? ' <span class="tag descartado">fora dos filtros</span>' : ''}</h3>
+    <div class="meta"><span class="tag ${e.status}">${NOMES[e.status] || e.status}</span>
+      Inscrições ${e.prazo_inicio ? 'de ' + br(e.prazo_inicio) + ' ' : ''}até <b>${br(e.prazo_fim)}</b>${e.prazo_fim_hora ? ' às ' + esc(e.prazo_fim_hora) : ''}
+      ${e.fonte_prazo ? `· prazo: ${esc(e.fonte_prazo)}` : ''}${(e.ufs_provas || []).length ? ' · provas em: ' + esc(e.ufs_provas.join(', ')) : ''}${e.banca ? ' · banca: ' + esc(e.banca) : ''}${e.numero ? ' · edital ' + esc(e.numero) : ''}
+      ${!cargos && e.salario_max ? ' · até ' + reais(e.salario_max) : ''}</div>
+    ${cargos ? `<ul class="cargos">${cargos}${mais}</ul>` : ''}
+    ${(e.avisos || []).length ? `<div class="aviso">⚠ ${e.avisos.map(esc).join(' · ')}</div>` : ''}
+    <div class="row" style="margin-top:6px"><a href="${esc(e.url_edital)}" target="_blank" rel="noopener noreferrer">Ver edital / notícia</a> ${acoes}</div>
+  </div>`;
+}
+
+async function carregarEditais() {
+  const q = new URLSearchParams({status: $('fStatus').value, q: $('fBusca').value, vencidos: $('fVenc').checked, fora: $('fFora').checked});
+  const lista = await api('/api/editais?' + q);
+  $('listaEditais').innerHTML = lista.filter(e => e.status !== 'revisao_manual').map(e => cartao(e)).join('')
+    || '<div class="empty">Nenhum edital ainda. Rode uma execução na aba Executar.</div>';
+}
+async function carregarRevisao() {
+  const lista = await api('/api/editais?status=revisao_manual&fora=' + $('rFora').checked);
+  $('listaRevisao').innerHTML = lista.map(e => cartao(e, true)).join('') || '<div class="empty">Nada para revisar.</div>';
+}
+async function alterar(id, acao, extra = {}) {
+  try { await api('/api/editais/' + id, {method: 'POST', body: JSON.stringify({acao, ...extra})}); }
+  catch (e) { alert(e.message); }
+  carregarEditais(); carregarRevisao(); carregarEstado();
+}
+function definirPrazo(id) {
+  const v = $('pz' + id).value;
+  if (!v) return alert('Escolha a data final das inscrições.');
+  alterar(id, 'definir_prazo', {prazo_fim: v});
+}
+
+const lista = s => s.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
+async function carregarConfig() {
+  const c = await api('/api/config');
+  document.querySelectorAll('#cFontes input').forEach(i => i.checked = (c.fontes || []).includes(i.value));
+  $('cSal').value = c.salario_minimo ?? ''; $('cUfs').value = c.ufs.join(', '); $('cNiv').value = c.niveis.join(', ');
+  $('cMax').value = c.max_extracoes_por_execucao; $('cLimp').value = c.limpar_vencidos_apos_dias;
+  $('cLimpRev').value = c.limpar_revisao_apos_dias; $('cInc').value = c.orgaos_incluir.join('\n');
+  $('cExc').value = c.orgaos_excluir.join('\n'); $('cTer').value = (c.termos_excluir || []).join('\n'); $('cNac').checked = c.incluir_nacionais; $('cProv').checked = c.incluir_provas_nas_ufs; $('cVazia').checked = c.avisar_lista_vazia;
+}
+async function salvarConfig() {
+  try {
+    await api('/api/config', {method: 'PUT', body: JSON.stringify({
+      fontes: [...document.querySelectorAll('#cFontes input:checked')].map(i => i.value),
+      salario_minimo: $('cSal').value === '' ? null : Number($('cSal').value), ufs: lista($('cUfs').value),
+      niveis: lista($('cNiv').value), max_extracoes_por_execucao: Number($('cMax').value) || 60,
+      limpar_vencidos_apos_dias: $('cLimp').value === '' ? 7 : Number($('cLimp').value),
+      limpar_revisao_apos_dias: Number($('cLimpRev').value) || 30,
+      orgaos_incluir: lista($('cInc').value), orgaos_excluir: lista($('cExc').value),
+      termos_excluir: $('cTer').value.split('\n').map(x => x.trim()).filter(Boolean),
+      incluir_nacionais: $('cNac').checked, incluir_provas_nas_ufs: $('cProv').checked, avisar_lista_vazia: $('cVazia').checked})});
+    $('cMsg').textContent = 'Salvo.'; carregarConfig();
+  } catch (e) { $('cMsg').textContent = 'Erro: ' + e.message; }
+}
+
+let poll = null;
+async function executar(enviar, reler = false) {
+  if (enviar && !confirm('Executar agora e enviar a lista ao Telegram?')) return;
+  try {
+    await api('/api/executar', {method: 'POST', body: JSON.stringify({enviar, reler, max: $('runMax').value || null})});
+    $('runLog').classList.remove('hidden'); acompanhar();
+  } catch (e) { $('runMsg').textContent = e.message; }
+}
+async function acompanhar() {
+  clearTimeout(poll);
+  const x = await api('/api/execucao');
+  $('runLog').textContent = x.log.join('\n') || 'iniciando…';
+  $('runLog').scrollTop = $('runLog').scrollHeight;
+  $('btnRun').disabled = $('btnDry').disabled = $('btnReler').disabled = x.rodando;
+  $('runMsg').textContent = x.rodando ? 'executando…' : x.codigo === null ? '' : x.codigo === 0 ? 'concluído.' : `terminou com erro (código ${x.codigo}).`;
+  if (x.rodando) poll = setTimeout(acompanhar, 2000); else { carregarHistorico(); carregarEstado(); }
+}
+async function testarTelegram() {
+  try { await api('/api/telegram/teste', {method: 'POST'}); $('runMsg').textContent = 'Mensagem de teste enviada.'; }
+  catch (e) { $('runMsg').textContent = e.message; }
+}
+async function carregarHistorico() {
+  const h = await api('/api/execucoes');
+  $('historico').innerHTML = h.map(x => {
+    const r = x.resumo || {};
+    return `<div class="ed"><div class="meta"><span class="tag ${x.status === 'ok' ? 'notificado' : x.status === 'rodando' ? 'novo' : 'revisao_manual'}">${esc(x.status)}</span>
+      ${esc((x.inicio || '').replace('T', ' '))} · ${r.anuncios ?? '-'} anúncios · ${r.extraidos ?? 0} lidos · ${r.na_lista ?? 0} na lista · ${r.prorrogados ?? 0} prorrogados${r.limpos ? ` · ${r.limpos} apagados (vencidos)` : ''}
+      ${r.enviado ? '· enviada' : ''}${r.segundos ? ` · ${Math.round(r.segundos / 60)} min` : ''}</div>
+      ${x.erro ? `<div class="aviso">${esc(x.erro)}</div>` : ''}</div>`;
+  }).join('') || '<div class="empty">Nenhuma execução ainda.</div>';
+}
+async function carregarListas() {
+  const nomes = await api('/api/listas');
+  $('selLista').innerHTML = nomes.map(n => `<option>${esc(n)}</option>`).join('');
+  if (nomes.length) abrirLista(); else $('txtLista').textContent = 'Nenhuma lista ainda.';
+}
+async function abrirLista() {
+  const l = await api('/api/listas/' + encodeURIComponent($('selLista').value));
+  $('txtLista').textContent = l.texto;
+}
+
+function iniciar() {
+  carregarEstado(); carregarEditais();
+  api('/api/execucao').then(x => { if (x.rodando) { $('runLog').classList.remove('hidden'); acompanhar(); } });
+  setInterval(carregarEstado, 30000);
+}
+$('fStatus').onchange = carregarEditais;
+$('fVenc').onchange = carregarEditais;
+$('fFora').onchange = carregarEditais;
+$('rFora').onchange = carregarRevisao;
+$('fBusca').onkeydown = e => { if (e.key === 'Enter') carregarEditais(); };
+$('tok').onkeydown = e => { if (e.key === 'Enter') entrar(); };
+
+(async () => {
+  const t = new URLSearchParams(location.search).get('token');
+  if (t) { history.replaceState(null, '', '/'); return entrar(t); }
+  try { await api('/api/estado'); $('app').classList.remove('hidden'); iniciar(); } catch { mostrarLogin(); }
+})();
+</script>
+</body>
+</html>

@@ -26,11 +26,12 @@ Planejamento de infraestrutura deste projeto. Leia antes de instalar, mover, apa
 
 | Serviço | Endereço | Como iniciar |
 |---|---|---|
-| janas-server | `http://127.0.0.1:8080` (API em `/v1`, chat em `/test`) | `.\scripts\run-chat-web.ps1` |
+| janas-server | `http://127.0.0.1:8080` (API em `/v1`, chat em `/test`) | `.\scripts\run-chat-web.ps1` (GPU por padrão; `-CpuOnly` para só a CPU) |
 | AgenteV2 web | `http://127.0.0.1:8090` | `.\AgenteV2\run-agent-web.ps1` |
 | AgenteV2 terminal | sem porta | `.\AgenteV2\run-agent.ps1` |
 | Servidor MCP | iniciado pelo Cline | `AgenteV2\mcp_server.py` |
 | Agente de editais (`concursos_agent/`, fora do git) | `http://127.0.0.1:8091` (interface, com token) | `.\concursos_agent\run-web.ps1`; execução diária `.\concursos_agent\run-daily.ps1` (liga e desliga o janas-server se ele estiver desligado) |
+| Radar de IA (`radar_ia/`, fora do git) | `http://127.0.0.1:8092` (interface, com token) | `.\radar_ia\run-web.ps1`; execução diária `.\radar_ia\run-daily.ps1` (liga o janas-server com `-Embeddings` se ele estiver desligado) |
 | Acesso externo | `https://<nome-do-pc>.<tailnet>.ts.net`, apontando para a 8090 | `.\scripts\tunnel-tailscale.ps1` (privado) ou `-Publico` (Funnel), uma vez |
 
 O janas-server precisa estar rodando antes dos outros. Inicie-o em uma janela própria do Windows Terminal, porque trocar de workspace no VS Code encerra os terminais integrados:

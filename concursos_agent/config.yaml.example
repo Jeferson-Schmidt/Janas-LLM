@@ -1,0 +1,51 @@
+# Filtros e opções do agente de editais. Também editável pela interface web
+# (aba "Filtros"), que regrava este arquivo.
+
+# Fontes consultadas: pci, legalle, objetiva, fepese, dou.
+# "dou" só funciona com INLABS_EMAIL e INLABS_SENHA no .env (cadastro gratuito em inlabs.in.gov.br).
+fontes: [pci, legalle, objetiva, fepese, dou]
+
+# Salário: o edital passa se ALGUM cargo pagar pelo menos isto (R$).
+# null = sem filtro.
+salario_minimo: null
+
+# Órgãos: padrões com * (ex.: "TRT*", "Receita*", "TCE-*", "*Prefeitura de Joinville*").
+# Comparação sem acentos e sem diferença de maiúsculas.
+# Vazio = todos. Excluir vence incluir.
+orgaos_incluir: []
+orgaos_excluir: []
+
+# UFs (siglas). Vazio = Brasil todo.
+ufs: []
+# Concursos nacionais (sem UF) entram mesmo com filtro de UF? (todos, onde quer que sejam as provas)
+incluir_nacionais: true
+# Concurso de qualquer UF ou nacional entra se tiver PROVA numa das UFs acima
+# (ex.: federal com sede no DF e prova em Porto Alegre). Com incluir_nacionais
+# false e isto true: só os nacionais com prova nas suas UFs.
+incluir_provas_nas_ufs: true
+
+# Níveis: fundamental, médio, técnico, superior. Vazio = todos.
+niveis: []
+
+# Termos que indicam que não é vaga de emprego (no título ou no cargo).
+# Edital cujos cargos são todos desse tipo fica fora. "bolsista" e "oferta de
+# bolsas" (e não "bolsa") para não pegar "Entrevistador do Bolsa Família".
+termos_excluir: [mestrado, mestrando, doutorado, doutorando, pós-graduação, bolsista, oferta de bolsas, estágio, estagiário]
+
+# Limite de editais lidos pelo modelo por execução (~1 min cada no 35B).
+# Os que sobrarem ficam para a próxima execução, os de prazo mais curto primeiro.
+max_extracoes_por_execucao: 60
+
+# Pausa entre requisições ao mesmo site (segundos).
+intervalo_requisicoes: 3
+
+# Mandar mensagem mesmo quando não houver edital novo nem prorrogação?
+avisar_lista_vazia: false
+
+# Limpeza a cada execução: apaga do banco os editais vencidos há mais de N
+# dias (0 = no dia seguinte ao vencimento). A folga permite reconhecer uma
+# prorrogação anunciada logo depois do prazo (aviso de prorrogação, em vez de
+# reenviar o edital como novo).
+limpar_vencidos_apos_dias: 7
+# Revisão manual sem prazo (nunca vence): apaga depois de N dias parada.
+limpar_revisao_apos_dias: 30

@@ -6,6 +6,12 @@ param(
     # O AgenteV2 usa no maximo 65535 (config.CONTEXT_WINDOW).
     [ValidateSet(4096, 8192, 16384, 65536, 200000)]
     [int]$Context = 65536,
+    # A GPU (RTX 5070) e o padrao desde 03/12/2026: no Janas v2026.11.28 ela
+    # roda cada passo inteiro, com uma faixa de especialistas na VRAM (~2-2,5x
+    # mais rapido que so a CPU neste PC). -CpuOnly (ou -Gpu:$false) forca a CPU.
+    [switch]$CpuOnly,
+    # Mantido para os comandos antigos: -Gpu nao muda nada (ja e o padrao);
+    # -Gpu:$false forca a CPU, como antes.
     [switch]$Gpu,
     # Memoria (GiB) para o cache de especialistas do Janas. 0 (padrao) =
     # automatico, como antes: o Janas escolhe o tamanho e deixa --reserve 8 GiB
@@ -126,10 +132,11 @@ try {
         $serverArguments += @('--embedding-model', $embeddingFile.FullName)
         Write-Host "Embeddings ligados (/v1/embeddings): $($embeddingFile.Name)"
     }
-    if ($Gpu) {
+    $usarGpu = -not $CpuOnly -and -not ($PSBoundParameters.ContainsKey('Gpu') -and -not $Gpu)
+    if ($usarGpu) {
         Remove-Item Env:JANAS_GPU -ErrorAction SilentlyContinue
         $env:JANAS_GPU_DEVICE = 'discrete'
-        Write-Host 'GPU discreta habilitada; 8 GiB reservados; armazenamento de conversas desativado.'
+        Write-Host 'GPU discreta (padrao); 8 GiB reservados; armazenamento de conversas desativado. -CpuOnly para so a CPU.'
     }
     else {
         $env:JANAS_GPU = '0'
