@@ -26,7 +26,7 @@ Planejamento de infraestrutura deste projeto. Leia antes de instalar, mover, apa
 
 | Serviço | Endereço | Como iniciar |
 |---|---|---|
-| janas-server | `http://127.0.0.1:8080` (API em `/v1`, chat em `/test`) | `.\scripts\run-chat-web.ps1` (GPU por padrão; `-CpuOnly` para só a CPU) |
+| janas-server | `http://127.0.0.1:8080` (API em `/v1`, chat em `/test`) | `.\scripts\run-chat-web.ps1` (GPU por padrão; `-CpuOnly` para só a CPU; `-Monitor` liga `/monitor`) |
 | AgenteV2 web | `http://127.0.0.1:8090` | `.\AgenteV2\run-agent-web.ps1` |
 | AgenteV2 terminal | sem porta | `.\AgenteV2\run-agent.ps1` |
 | Servidor MCP | iniciado pelo Cline | `AgenteV2\mcp_server.py` |

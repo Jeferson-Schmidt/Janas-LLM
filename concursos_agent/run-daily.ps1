@@ -28,7 +28,10 @@ param(
     [int]$Max = 0,
     [ValidateSet('qwen3.6-35b-a3b', 'qwen3-next-80b-a3b-q')]
     [string]$Modelo = 'qwen3.6-35b-a3b',
-    [int]$EsperaMaxSegundos = 600
+    [int]$EsperaMaxSegundos = 600,
+    # Liga o monitor do Janas (http://127.0.0.1:8080/monitor) no servidor que
+    # este script iniciar. Nao muda um servidor que ja estava no ar.
+    [switch]$Monitor
 )
 
 $ErrorActionPreference = 'Stop'
@@ -51,8 +54,9 @@ try {
     }
     else {
         Write-Host "Iniciando o janas-server ($Modelo)..."
-        $iniciado = Start-Process -FilePath 'powershell.exe' -WindowStyle Minimized -PassThru -ArgumentList @(
-            '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$serverScript`"", '-Model', $Modelo)
+        $argumentos = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$serverScript`"", '-Model', $Modelo)
+        if ($Monitor) { $argumentos += '-Monitor'; Write-Host 'Monitor: http://127.0.0.1:8080/monitor' }
+        $iniciado = Start-Process -FilePath 'powershell.exe' -WindowStyle Minimized -PassThru -ArgumentList $argumentos
         $limite = (Get-Date).AddSeconds($EsperaMaxSegundos)
         while (-not (Test-Servidor)) {
             if ($iniciado.HasExited) { throw "o janas-server terminou durante a partida (codigo $($iniciado.ExitCode)); veja D:\Janas LLM\logs" }

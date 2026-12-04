@@ -138,6 +138,24 @@ Depois, modelos maiores podem ser selecionados, um por execução:
 
 O 35B e o 80B já foram validados no chat; o benchmark mede a velocidade de cada um. O 80B lê os especialistas pelo NVMe, então é maior, mas não necessariamente mais lento por token. O Janas é experimental; acompanhe o sistema e não comece por uma sessão longa com o PC ocupado.
 
+### Monitor do motor (`-Monitor`)
+
+Com `-Monitor`, o janas-server também serve `http://127.0.0.1:8080/monitor`, uma página que se atualiza a cada segundo e mostra o motor trabalhando (detalhes em `bin\janas\docs\monitor.md`):
+
+- a velocidade das últimas respostas, a leitura do prompt, o 1º token e os rascunhos do MTP aceitos;
+- o cache de especialistas, incluindo os que a GPU achou na VRAM, os que leu e os que deixou para a CPU;
+- a memória, as threads, os gráficos dos últimos 5 minutos e as últimas 16 respostas.
+
+A página mostra só contadores e tempos, nunca o texto dos prompts ou das respostas. O custo é desprezível. A opção "Look inside the layers" custa ~2% só enquanto está aberta e não enxerga as etapas que rodam inteiras na GPU. A página fica só neste PC: o Tailscale publica a 8090, não a 8080.
+
+```powershell
+.\scripts\run-chat-web.ps1 -Monitor
+.\radar_ia\run-daily.ps1 -Monitor          # vale só se o script iniciar o servidor
+.\concursos_agent\run-daily.ps1 -Monitor
+```
+
+No chat do terminal (`run-chat.ps1`), o comando `/monitor` mostra o mesmo, sem nenhuma opção; ESC fecha.
+
 ## GPU e limitações
 
 Versão em uso: **Janas v2026.11.28**. O Janas usa a GPU por **Vulkan**, não CUDA. O `run-chat-web.ps1`, o `run-chat.ps1`, o `run-benchmark.ps1`, o `run-chat-window.cmd` e os `run-daily.ps1` do `concursos_agent` e do `radar_ia` usam a GPU por padrão. Com `-CpuOnly`, o script passa `--no-gpu` e tudo roda na CPU. Exceção: o `test-mcp.ps1` da raiz passa `--no-gpu` sempre.

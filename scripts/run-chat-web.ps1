@@ -22,6 +22,12 @@ param(
     # liga /v1/embeddings, usado pelo RAG do AgenteV2 (rag.ps1 e a ferramenta
     # buscar_documentos). Ocupa ~2 GiB a mais de memoria.
     [switch]$Embeddings,
+    # Liga a pagina do motor em funcionamento (janas-server --monitor):
+    # http://127.0.0.1:8080/monitor, uma amostra por segundo (velocidade das
+    # ultimas respostas, cache de especialistas, GPU, memoria e processador).
+    # So contadores e tempos: o texto dos prompts e respostas nao aparece.
+    # Custo desprezivel; "Look inside the layers" custa ~2% so enquanto aberto.
+    [switch]$Monitor,
     # Mostra o comando e os limites de memoria sem iniciar o servidor.
     [switch]$DryRun
 )
@@ -131,6 +137,10 @@ try {
     if ($embeddingFile) {
         $serverArguments += @('--embedding-model', $embeddingFile.FullName)
         Write-Host "Embeddings ligados (/v1/embeddings): $($embeddingFile.Name)"
+    }
+    if ($Monitor) {
+        $serverArguments += '--monitor'
+        Write-Host 'Monitor do motor: http://127.0.0.1:8080/monitor'
     }
     $usarGpu = -not $CpuOnly -and -not ($PSBoundParameters.ContainsKey('Gpu') -and -not $Gpu)
     if ($usarGpu) {
