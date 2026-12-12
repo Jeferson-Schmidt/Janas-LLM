@@ -1,0 +1,37 @@
+﻿Executando qwen3.6-35b-a3b com a selecao automatica de CPU/GPU do Janas.
+Cache de especialistas fixo: 14 GiB.
+janas-bench v2026.12.11, 20261211-190420
+system:  Windows 10.0.26300 x86_64
+CPU:     AMD Ryzen 9 7900X 12-Core Processor (12 performance cores, 24 threads on them, 24 usable in all)
+CPU has: sse4.2 avx fma f16c avx2 avx512f avx512dq avx512bw avx512vl avx512vnni avx512-bf16 avx512vbmi avx512vbmi2 avx512ifma avx512vpopcntdq
+kernels: avx512-vnni (512-bit tiles)
+memory:  31.1 GiB, 17.3 GiB available; power: unknown
+GPU:     NVIDIA GeForce RTX 5070
+NPU:     none usable: no Level Zero loader (ze_loader.dll)
+model:   Qwen3.6 35B A3B (qwen35moe), context 4096 tokens, expert cache 14.0 GiB, up to 24 compute threads, avx512-vnni (512-bit tiles) kernels, GPU present (active: every pass whole on the card, once the first one runs there), drafts from the MTP block, down matrix at 4 bits (memory), experts 15.0 of 19.1 GB in memory, the rest read from the disk as needed, 8200 experts loading in the background
+test:    prompt 2048 tokens of prose (repeated: the text is shorter), 128 generated tokens, greedy;
+         with MTP drafts: a chat reply of as many tokens, greedy and sampled
+         as the chat samples (temperature 1, top-k 20, top-p 0.95, min-p 0), no reasoning
+
+warming up the expert cache...
+measuring 6 configurations, 2 rounds...
+
+configuration               prefill       decode   MTP greedy  MTP sampled     cache
+24 threads                455.5 tok/s   44.8 tok/s   61.8 tok/s   69.8 tok/s     97.6%
+12 threads                504.4 tok/s   51.2 tok/s   73.0 tok/s   73.9 tok/s     97.7%
+24 threads + GPU          472.6 tok/s   44.1 tok/s   64.8 tok/s   67.0 tok/s     97.8%
+12 threads + GPU          418.5 tok/s   43.9 tok/s   61.0 tok/s   62.9 tok/s     97.8%
+24 threads, CPU alone     205.9 tok/s            -                               90.6%
+12 threads, CPU alone     227.0 tok/s            -                               91.0%
+note:    on this card every pass of the model runs whole on the GPU, in every row but a prompt's in "CPU alone": the threads feed it and compute a mixture's experts the card does not hold; JANAS_GPU=0 measures the CPU alone, JANAS_GPU_WHOLE=0 the products shared with the CPU
+
+result:  prefill 504.4 tok/s, decode 43.9 tok/s, with MTP 73.0 tok/s greedy, 73.9 tok/s sampled
+         (the configuration the engine chose for each kind of pass, as it runs in a chat)
+MTP:     drafts kept 79% greedy (501 of 638), 76% sampled (523 of 685), all configurations
+choices: mode max; one token: 12 threads + GPU (16.8 ms/token); 2-16 tokens: 12 threads (7.4 ms/token); 17-63 tokens: 12 threads (3.3 ms/token); blocks: 12 threads (1.8 ms/token)
+card:    discrete, 11.7 GiB of its own memory, 0.8 GiB free; PCIe link not known
+passes:  every pass whole on the card
+experts' tier: 4312 slots, 7310 MiB of the card's memory; of 1723379 experts asked for, 75.3% found there, 0.9% read into it, 23.8% computed by the CPU
+
+report written to janas-bench-20261211-190420.txt
+janas-bench --share prepares it as a report for the project's list of machines

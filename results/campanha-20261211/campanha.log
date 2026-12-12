@@ -1,0 +1,172 @@
+﻿[19:04:20] bench_qwen3.6-35b-a3b_b0_c14: inicio (RAM livre 17,3 GiB)
+[19:07:20] bench_qwen3.6-35b-a3b_b0_c14: fim, codigo 0, 180 s
+[19:07:21] bench_qwen3.6-35b-a3b_b2048_c14: inicio (RAM livre 18,5 GiB)
+[19:10:01] bench_qwen3.6-35b-a3b_b2048_c14: fim, codigo 0, 160 s
+[19:10:02] bench_qwen3.6-35b-a3b_b1024_c14: inicio (RAM livre 18,7 GiB)
+[19:12:47] bench_qwen3.6-35b-a3b_b1024_c14: fim, codigo 0, 165 s
+[19:13:11] bench_qwen4-35b-a3b-gsq_b0_c14: inicio (RAM livre 18,7 GiB)
+[19:13:11] bench_qwen4-35b-a3b-gsq_b0_c14: fim, codigo 1, 0 s
+[19:13:11] bench_qwen4-35b-a3b-gsq_b0_c14 falhou; tentando cache menor
+[19:13:11] bench_qwen4-35b-a3b-gsq_b0_c13: inicio (RAM livre 18,7 GiB)
+[19:13:11] bench_qwen4-35b-a3b-gsq_b0_c13: fim, codigo 1, 0 s
+[19:13:11] bench_qwen4-35b-a3b-gsq_b0_c13 falhou; tentando cache menor
+[19:13:12] bench_qwen4-35b-a3b-gsq_b0_c12: inicio (RAM livre 18,7 GiB)
+[19:13:12] bench_qwen4-35b-a3b-gsq_b0_c12: fim, codigo 1, 0 s
+[19:13:12] bench_qwen4-35b-a3b-gsq_b0_c12 falhou; tentando cache menor
+[19:13:12] bench qwen4-35b-a3b-gsq bloco 0: falhou com 14, 13 e 12 GiB
+[19:13:12] bench_qwen4-35b-a3b-gsq_b1024_c14: inicio (RAM livre 18,7 GiB)
+[19:13:12] bench_qwen4-35b-a3b-gsq_b1024_c14: fim, codigo 1, 0 s
+[19:13:12] bench_qwen4-35b-a3b-gsq_b1024_c14 falhou; tentando cache menor
+[19:13:12] bench_qwen4-35b-a3b-gsq_b1024_c13: inicio (RAM livre 18,7 GiB)
+[19:13:12] bench_qwen4-35b-a3b-gsq_b1024_c13: fim, codigo 1, 0 s
+[19:13:12] bench_qwen4-35b-a3b-gsq_b1024_c13 falhou; tentando cache menor
+[19:13:12] bench_qwen4-35b-a3b-gsq_b1024_c12: inicio (RAM livre 18,7 GiB)
+[19:13:12] bench_qwen4-35b-a3b-gsq_b1024_c12: fim, codigo 1, 0 s
+[19:13:12] bench_qwen4-35b-a3b-gsq_b1024_c12 falhou; tentando cache menor
+[19:13:12] bench qwen4-35b-a3b-gsq bloco 1024: falhou com 14, 13 e 12 GiB
+[19:13:13] bench_qwen4-35b-a3b_b0_c14: inicio (RAM livre 18,7 GiB)
+[19:13:13] bench_qwen4-35b-a3b_b0_c14: fim, codigo 1, 0 s
+[19:13:13] bench_qwen4-35b-a3b_b0_c14 falhou; tentando cache menor
+[19:13:13] bench_qwen4-35b-a3b_b0_c13: inicio (RAM livre 18,7 GiB)
+[19:13:13] bench_qwen4-35b-a3b_b0_c13: fim, codigo 1, 0 s
+[19:13:13] bench_qwen4-35b-a3b_b0_c13 falhou; tentando cache menor
+[19:13:13] bench_qwen4-35b-a3b_b0_c12: inicio (RAM livre 18,7 GiB)
+[19:13:13] bench_qwen4-35b-a3b_b0_c12: fim, codigo 1, 0 s
+[19:13:13] bench_qwen4-35b-a3b_b0_c12 falhou; tentando cache menor
+[19:13:13] bench qwen4-35b-a3b bloco 0: falhou com 14, 13 e 12 GiB
+[19:13:14] bench_qwen4-35b-a3b_b1024_c14: inicio (RAM livre 18,7 GiB)
+[19:13:14] bench_qwen4-35b-a3b_b1024_c14: fim, codigo 1, 0 s
+[19:13:14] bench_qwen4-35b-a3b_b1024_c14 falhou; tentando cache menor
+[19:13:14] bench_qwen4-35b-a3b_b1024_c13: inicio (RAM livre 18,7 GiB)
+[19:13:14] bench_qwen4-35b-a3b_b1024_c13: fim, codigo 1, 0 s
+[19:13:14] bench_qwen4-35b-a3b_b1024_c13 falhou; tentando cache menor
+[19:13:14] bench_qwen4-35b-a3b_b1024_c12: inicio (RAM livre 18,7 GiB)
+[19:13:14] bench_qwen4-35b-a3b_b1024_c12: fim, codigo 1, 0 s
+[19:13:14] bench_qwen4-35b-a3b_b1024_c12 falhou; tentando cache menor
+[19:13:14] bench qwen4-35b-a3b bloco 1024: falhou com 14, 13 e 12 GiB
+[19:13:14] bench_qwen3-next-80b-a3b_b0_c14: inicio (RAM livre 18,7 GiB)
+[19:13:14] bench_qwen3-next-80b-a3b_b0_c14: fim, codigo 1, 0 s
+[19:13:14] bench_qwen3-next-80b-a3b_b0_c14 falhou; tentando cache menor
+[19:13:15] bench_qwen3-next-80b-a3b_b0_c13: inicio (RAM livre 18,7 GiB)
+[19:13:15] bench_qwen3-next-80b-a3b_b0_c13: fim, codigo 1, 0 s
+[19:13:15] bench_qwen3-next-80b-a3b_b0_c13 falhou; tentando cache menor
+[19:13:15] bench_qwen3-next-80b-a3b_b0_c12: inicio (RAM livre 18,7 GiB)
+[19:13:15] bench_qwen3-next-80b-a3b_b0_c12: fim, codigo 1, 0 s
+[19:13:15] bench_qwen3-next-80b-a3b_b0_c12 falhou; tentando cache menor
+[19:13:15] bench qwen3-next-80b-a3b bloco 0: falhou com 14, 13 e 12 GiB
+[19:13:15] bench_qwen3-next-80b-a3b_b1024_c14: inicio (RAM livre 18,7 GiB)
+[19:13:15] bench_qwen3-next-80b-a3b_b1024_c14: fim, codigo 1, 0 s
+[19:13:15] bench_qwen3-next-80b-a3b_b1024_c14 falhou; tentando cache menor
+[19:13:16] bench_qwen3-next-80b-a3b_b1024_c13: inicio (RAM livre 18,7 GiB)
+[19:13:16] bench_qwen3-next-80b-a3b_b1024_c13: fim, codigo 1, 0 s
+[19:13:16] bench_qwen3-next-80b-a3b_b1024_c13 falhou; tentando cache menor
+[19:13:16] bench_qwen3-next-80b-a3b_b1024_c12: inicio (RAM livre 18,7 GiB)
+[19:13:16] bench_qwen3-next-80b-a3b_b1024_c12: fim, codigo 1, 0 s
+[19:13:16] bench_qwen3-next-80b-a3b_b1024_c12 falhou; tentando cache menor
+[19:13:16] bench qwen3-next-80b-a3b bloco 1024: falhou com 14, 13 e 12 GiB
+[19:13:43] bench_qwen4-35b-a3b-gsq_b0_c14: inicio (RAM livre 18,7 GiB)
+[19:21:45] bench_qwen4-35b-a3b-gsq_b0_c14: fim, codigo 0, 482 s
+[19:21:47] bench_qwen4-35b-a3b-gsq_b1024_c14: inicio (RAM livre 18,0 GiB)
+[19:28:51] bench_qwen4-35b-a3b-gsq_b1024_c14: fim, codigo 0, 424 s
+[19:28:52] bench_qwen4-35b-a3b_b0_c14: inicio (RAM livre 18,7 GiB)
+[19:37:26] bench_qwen4-35b-a3b_b0_c14: fim, codigo 0, 513 s
+[19:37:27] bench_qwen4-35b-a3b_b1024_c14: inicio (RAM livre 19,3 GiB)
+[19:45:46] bench_qwen4-35b-a3b_b1024_c14: fim, codigo 0, 500 s
+[19:45:48] bench_qwen3-next-80b-a3b_b0_c14: inicio (RAM livre 20,6 GiB)
+[19:57:03] bench_qwen3-next-80b-a3b_b0_c14: fim, codigo 0, 675 s
+[19:57:04] bench_qwen3-next-80b-a3b_b1024_c14: inicio (RAM livre 20,8 GiB)
+[20:04:26] bench_qwen3-next-80b-a3b_b1024_c14: fim, codigo 0, 442 s
+[20:04:43] server_qwen3.6-35b-a3b_b1024_c14: iniciando (RAM livre 19,7 GiB)
+[20:04:51] server_qwen3.6-35b-a3b_b1024_c14 pronto; 90 s para o cache encher
+[20:07:03] server_qwen3.6-35b-a3b_b1024_c14: iniciando (RAM livre 19,5 GiB)
+[20:07:05] server_qwen3.6-35b-a3b_b1024_c14 pronto; 90 s para o cache encher
+[20:08:35] calibracao antes: tuned=1
+[20:09:14] probe antes: ok
+[20:09:29] calibrando: 43%
+[20:09:44] calibrando: 68%
+[20:10:00] calibrando: 96%
+[20:10:15] calibracao: tuned=2, 61 s
+[20:10:39] probe depois: ok
+[20:24:45] qualidade: == qwen3.6-35b-a3b: 19/20 certas, 847 s, 60258 tokens gerados
+[20:24:50] server_qwen3.6-35b-a3b_b1024_c14 encerrado
+[20:24:52] server_qwen4-35b-a3b-gsq_b1024_c14: iniciando (RAM livre 20,0 GiB)
+[20:24:55] server_qwen4-35b-a3b-gsq_b1024_c14 pronto; 90 s para o cache encher
+[20:26:25] calibracao antes: tuned=1
+[20:27:42] probe antes: ok
+[20:27:57] calibrando: 1%
+[20:28:12] calibrando: 22%
+[20:28:27] calibrando: 29%
+[20:28:42] calibrando: 43%
+[20:28:57] calibrando: 55%
+[20:29:12] calibrando: 68%
+[20:29:27] calibrando: 75%
+[20:29:42] calibrando: 94%
+[20:29:57] calibrando: 100%
+[20:30:12] calibracao: tuned=2, 150 s
+[20:31:28] probe depois: ok
+[20:34:26] qualidade: == qwen4-35b-a3b-gsq: 19/20 certas, 178 s, 5160 tokens gerados
+[20:34:31] server_qwen4-35b-a3b-gsq_b1024_c14 encerrado
+[20:34:32] server_qwen4-35b-a3b_b1024_c14: iniciando (RAM livre 19,9 GiB)
+[20:34:34] server_qwen4-35b-a3b_b1024_c14 pronto; 90 s para o cache encher
+[20:36:04] calibracao antes: tuned=1
+[20:37:35] probe antes: ok
+[20:37:50] calibrando: 1%
+[20:38:05] calibrando: 22%
+[20:38:20] calibrando: 35%
+[20:38:35] calibrando: 43%
+[20:38:50] calibrando: 55%
+[20:39:05] calibrando: 68%
+[20:39:20] calibrando: 75%
+[20:39:35] calibrando: 90%
+[20:39:50] calibrando: 96%
+[20:40:05] calibrando: 100%
+[20:40:20] calibracao: tuned=2, 165 s
+[20:41:49] probe depois: ok
+[20:49:00] qualidade: == qwen4-35b-a3b: 18/20 certas, 431 s, 10163 tokens gerados
+[20:49:05] server_qwen4-35b-a3b_b1024_c14 encerrado
+[20:49:07] server_qwen3-next-80b-a3b_b1024_c14: iniciando (RAM livre 20,3 GiB)
+[20:49:09] server_qwen3-next-80b-a3b_b1024_c14 pronto; 90 s para o cache encher
+[20:50:39] calibracao antes: tuned=1
+[20:52:18] probe antes: ok
+[20:52:33] calibrando: 0%
+[20:52:48] calibrando: 1%
+[20:53:03] calibrando: 22%
+[20:53:18] calibrando: 23%
+[20:53:33] calibrando: 35%
+[20:53:48] calibrando: 43%
+[20:54:03] calibrando: 43%
+[20:54:18] calibrando: 54%
+[20:54:34] calibrando: 55%
+[20:54:49] calibrando: 68%
+[20:55:04] calibrando: 69%
+[20:55:19] calibrando: 71%
+[20:55:34] calibrando: 85%
+[20:55:49] calibrando: 88%
+[20:56:04] calibrando: 94%
+[20:56:19] calibrando: 96%
+[20:56:34] calibrando: 100%
+[20:56:49] calibrando: 100%
+[20:57:04] calibracao: tuned=2, 286 s
+[20:58:38] probe depois: ok
+[21:02:28] qualidade: == qwen3-next-80b-a3b: 18/20 certas, 230 s, 7789 tokens gerados
+[21:02:33] server_qwen3-next-80b-a3b_b1024_c14 encerrado
+[21:02:49] hard_low_qwen3.6-35b-a3b_b1024_c14: iniciando (RAM livre 20,2 GiB)
+[21:02:51] hard_low_qwen3.6-35b-a3b_b1024_c14 pronto; 90 s para o cache encher
+[21:20:16] dificil: == qwen3.6-35b-a3b: 12/13 certas, 985 s, 64580 tokens gerados
+[21:20:21] hard_low_qwen3.6-35b-a3b_b1024_c14 encerrado
+[21:20:23] hard_low_qwen4-35b-a3b-gsq_b1024_c14: iniciando (RAM livre 20,8 GiB)
+[21:20:26] hard_low_qwen4-35b-a3b-gsq_b1024_c14 pronto; 90 s para o cache encher
+[21:25:04] dificil: == qwen4-35b-a3b-gsq: 13/13 certas, 218 s, 7176 tokens gerados
+[21:25:09] hard_low_qwen4-35b-a3b-gsq_b1024_c14 encerrado
+[21:25:09] hard_low_qwen4-35b-a3b_b1024_c14: iniciando (RAM livre 20,8 GiB)
+[21:25:12] hard_low_qwen4-35b-a3b_b1024_c14 pronto; 90 s para o cache encher
+[21:29:30] dificil: == qwen4-35b-a3b: 13/13 certas, 198 s, 5491 tokens gerados
+[21:29:35] hard_low_qwen4-35b-a3b_b1024_c14 encerrado
+[21:29:36] hard_low_qwen3-next-80b-a3b_b1024_c14: iniciando (RAM livre 20,7 GiB)
+[21:29:38] hard_low_qwen3-next-80b-a3b_b1024_c14 pronto; 90 s para o cache encher
+[21:34:22] dificil: == qwen3-next-80b-a3b: 11/13 certas, 223 s, 9110 tokens gerados
+[21:34:27] hard_low_qwen3-next-80b-a3b_b1024_c14 encerrado
+[21:34:27] hard_high_qwen4-35b-a3b-gsq_b1024_c14: iniciando (RAM livre 20,9 GiB)
+[21:34:30] hard_high_qwen4-35b-a3b-gsq_b1024_c14 pronto; 90 s para o cache encher
+[21:41:06] dificil: == qwen4-35b-a3b-gsq: 12/13 certas, 336 s, 9861 tokens gerados
+[21:41:11] hard_high_qwen4-35b-a3b-gsq_b1024_c14 encerrado

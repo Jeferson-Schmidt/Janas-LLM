@@ -27,7 +27,7 @@ TZ = ZoneInfo(FUSO)
 class Dependencias:
     buscar_itens: Callable[[], list[Item]]
     llm: object                           # health(), json(), embed(), tem_embeddings
-    entregar: Callable[[list[str]], None]
+    entregar: Callable[[list[str]], list[str] | None]  # devolve avisos de destinatários que falharam
     agora: Callable[[], datetime] = lambda: datetime.now(TZ)
 
 
@@ -87,10 +87,12 @@ def executar(cfg: dict, store, deps: Dependencias, pasta_listas: Path, enviar: b
         mensagens = notify.montar(destaques, momento.date())
         resumo["arquivo_lista"] = str(notify.salvar_copia(mensagens, pasta_listas, momento))
         if enviar:
-            deps.entregar(mensagens)
+            avisos = deps.entregar(mensagens) or []
             store.marcar_notificados([r["chave"] for r in destaques])
             resumo["enviado"] = True
             log(f"resumo enviado ({len(mensagens)} mensagem(ns))")
+            for aviso in avisos:
+                log(f"AVISO: não entregue a um destinatário: {aviso}")
         else:
             log("modo sem envio: nada foi marcado como enviado")
 

@@ -9,7 +9,9 @@ cd "D:\Janas LLM\radar_ia"
 .\setup.ps1
 ```
 
-O `.env` foi criado com o mesmo bot do Telegram do agente de editais (`TELEGRAM_*`). Para usar um bot só do radar, preencha `RADAR_TELEGRAM_BOT_TOKEN` e `RADAR_TELEGRAM_CHAT_ID`, que têm prioridade.
+O `.env` foi criado com o mesmo bot do Telegram do agente de editais (`TELEGRAM_*`). Para usar um bot só do radar, preencha `RADAR_TELEGRAM_BOT_TOKEN` e `RADAR_TELEGRAM_CHAT_ID`, que têm prioridade. Desde 03/12/2026 o radar usa um bot próprio (`definir-bot.ps1` grava o token).
+
+**Vários destinatários:** `RADAR_TELEGRAM_CHAT_ID` aceita ids separados por vírgula (`111,222,333`). Cada pessoa precisa mandar `/start` ao bot antes; o id dela aparece em `https://api.telegram.org/bot<TOKEN>/getUpdates`. Se a entrega falhar para alguém (ex.: bloqueou o bot), os outros recebem, o log registra um AVISO e o resumo conta como enviado; só se todos falharem os destaques ficam pendentes.
 
 ## Uso
 

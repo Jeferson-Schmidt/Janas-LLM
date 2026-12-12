@@ -1,0 +1,14 @@
+﻿qwen4-35b-a3b-gsq h1  OK    20.5s tok=524 fim=stop 
+qwen4-35b-a3b-gsq h2  OK    10.1s tok=421 fim=stop 
+qwen4-35b-a3b-gsq h3  OK     9.8s tok=343 fim=stop 
+qwen4-35b-a3b-gsq h4  OK    12.7s tok=447 fim=stop 
+qwen4-35b-a3b-gsq h5  OK    10.9s tok=334 fim=stop 
+qwen4-35b-a3b-gsq h6  OK    11.4s tok=419 fim=stop 
+qwen4-35b-a3b-gsq h7  OK     4.9s tok=174 fim=stop 
+qwen4-35b-a3b-gsq h8  OK    13.2s tok=582 fim=stop 
+qwen4-35b-a3b-gsq h9  OK     4.4s tok=151 fim=stop 
+qwen4-35b-a3b-gsq h10 OK    13.4s tok=374 fim=stop 
+qwen4-35b-a3b-gsq h11 OK    40.4s tok=1083 fim=stop 
+qwen4-35b-a3b-gsq c4  OK    53.2s tok=1828 fim=stop 
+qwen4-35b-a3b-gsq c5  OK    13.0s tok=496 fim=stop 
+== qwen4-35b-a3b-gsq: 13/13 certas, 218 s, 7176 tokens gerados

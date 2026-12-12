@@ -1,0 +1,104 @@
+{
+ "arquivo": "D:\\Janas LLM\\models\\qwen3-next-80b-a3b-q4km.jns",
+ "tamanho_GB": 48.4,
+ "ssd": [
+  {
+   "bloco_kb": 8192,
+   "threads": 4,
+   "sequencial": true,
+   "GB_s": 6.23,
+   "latencia_media_ms": 5.38,
+   "leituras": 7433
+  },
+  {
+   "bloco_kb": 2048,
+   "threads": 1,
+   "sequencial": false,
+   "GB_s": 3.64,
+   "latencia_media_ms": 0.57,
+   "leituras": 13878
+  },
+  {
+   "bloco_kb": 2048,
+   "threads": 4,
+   "sequencial": false,
+   "GB_s": 6.38,
+   "latencia_media_ms": 1.31,
+   "leituras": 24343
+  },
+  {
+   "bloco_kb": 2048,
+   "threads": 8,
+   "sequencial": false,
+   "GB_s": 6.43,
+   "latencia_media_ms": 2.61,
+   "leituras": 24550
+  },
+  {
+   "bloco_kb": 2048,
+   "threads": 16,
+   "sequencial": false,
+   "GB_s": 6.43,
+   "latencia_media_ms": 5.21,
+   "leituras": 24541
+  },
+  {
+   "bloco_kb": 2048,
+   "threads": 32,
+   "sequencial": false,
+   "GB_s": 6.44,
+   "latencia_media_ms": 10.34,
+   "leituras": 24631
+  },
+  {
+   "bloco_kb": 4,
+   "threads": 1,
+   "sequencial": false,
+   "GB_s": 0.03,
+   "latencia_media_ms": 0.12,
+   "leituras": 50497
+  },
+  {
+   "bloco_kb": 4,
+   "threads": 32,
+   "sequencial": false,
+   "GB_s": 0.33,
+   "latencia_media_ms": 0.39,
+   "leituras": 490967
+  },
+  {
+   "bloco_kb": 2048,
+   "threads": 16,
+   "sequencial": false,
+   "GB_s": 5.02,
+   "latencia_media_ms": 6.68,
+   "leituras": 143654,
+   "GB_s_por_trecho": [
+    4.99,
+    5.01,
+    4.98,
+    5.01,
+    5.18,
+    4.95
+   ]
+  }
+ ],
+ "ram": [
+  {
+   "threads": 1,
+   "copia_GB_s": 46.6
+  },
+  {
+   "threads": 4,
+   "copia_GB_s": 50.8
+  },
+  {
+   "threads": 8,
+   "copia_GB_s": 48.3
+  },
+  {
+   "threads": 12,
+   "copia_GB_s": 48.1
+  }
+ ]
+}

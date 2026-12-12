@@ -1,0 +1,37 @@
+﻿Executando qwen4-35b-a3b-gsq com a selecao automatica de CPU/GPU do Janas.
+Cache de especialistas fixo: 14 GiB.
+multi-token prediction from qwen4-35b-a3b-gsq-iq3xxs-mtp.jns, found beside the model (--no-mtp: without)
+janas-bench v2026.12.11, 20261211-191343
+system:  Windows 10.0.26300 x86_64
+CPU:     AMD Ryzen 9 7900X 12-Core Processor (12 performance cores, 24 threads on them, 24 usable in all)
+CPU has: sse4.2 avx fma f16c avx2 avx512f avx512dq avx512bw avx512vl avx512vnni avx512-bf16 avx512vbmi avx512vbmi2 avx512ifma avx512vpopcntdq
+kernels: avx512-vnni (512-bit tiles)
+memory:  31.1 GiB, 18.7 GiB available; power: unknown
+GPU:     NVIDIA GeForce RTX 5070
+NPU:     none usable: no Level Zero loader (ze_loader.dll)
+model:   Qwen4 35B A3B GSQ-RCO (qwen4exp), context 4096 tokens, expert cache 14.0 GiB, up to 24 compute threads, avx512-vnni (512-bit tiles) kernels, GPU present (active, on blocks), drafts from the MTP block, the whole model in memory (16.8 GB), loading in the background
+test:    prompt 2048 tokens of prose (repeated: the text is shorter), 128 generated tokens, greedy;
+         with MTP drafts: a chat reply of as many tokens, greedy and sampled
+         as the chat samples (temperature 1, top-k 20, top-p 0.95, min-p 0), no reasoning
+
+warming up the expert cache...
+measuring 6 configurations, 2 rounds...
+
+configuration               prefill       decode   MTP greedy  MTP sampled     cache
+24 threads                107.8 tok/s   14.6 tok/s   16.4 tok/s   18.7 tok/s    100.0%
+12 threads                120.1 tok/s   18.0 tok/s   28.1 tok/s   26.8 tok/s    100.0%
+24 threads + GPU           91.5 tok/s    7.6 tok/s   19.7 tok/s   19.4 tok/s    100.0%
+12 threads + GPU           79.8 tok/s   10.3 tok/s   20.5 tok/s   20.7 tok/s    100.0%
+24 threads, CPU alone     167.4 tok/s            -                              100.0%
+12 threads, CPU alone     186.2 tok/s            -                              100.0%
+note:    in every row but "CPU alone" the GPU reads a prompt's blocks of 64 tokens or more (the fast prompt); "+ GPU" also gives it a part in the shorter passes
+
+result:  prefill 186.2 tok/s, decode 18.0 tok/s, with MTP 28.1 tok/s greedy, 26.8 tok/s sampled
+         (the configuration the engine chose for each kind of pass, as it runs in a chat)
+MTP:     drafts kept 63% greedy (489 of 772), 63% sampled (506 of 808), all configurations
+choices: mode max; one token: 12 threads (55.8 ms/token); 2-16 tokens: 12 threads (23.2 ms/token); 17-63 tokens: 12 threads (7.2 ms/token); blocks: 12 threads, the CPU alone (5.2 ms/token)
+card:    discrete, 11.7 GiB of its own memory, 7.8 GiB free; PCIe link not known
+passes:  shared with the CPU, not whole on the card: mixes of the streams of a type the GPU does not take
+
+report written to janas-bench-20261211-191343.txt
+janas-bench --share prepares it as a report for the project's list of machines

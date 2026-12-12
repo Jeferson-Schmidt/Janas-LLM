@@ -215,3 +215,28 @@ def test_recentes_corta_itens_antigos():
              Item("b", "laboratorio", "velho", "u2", data=agora - timedelta(days=30)),
              Item("b", "laboratorio", "sem data", "u3")]
     assert [i.titulo for i in laboratorios.recentes(itens)] == ["novo", "sem data"]
+
+
+def test_varios_destinatarios(monkeypatch):
+    from src import notify
+
+    assert notify.destinatarios("111, 222;333 111") == ["111", "222", "333"]
+    assert notify.destinatarios("") == []
+
+    monkeypatch.setenv("RADAR_TELEGRAM_BOT_TOKEN", "1:x")
+    monkeypatch.setenv("RADAR_TELEGRAM_CHAT_ID", "111,222,333")
+    chamadas = []
+
+    def falso(c, token, chat, mensagens):
+        chamadas.append(chat)
+        if chat == "222":
+            raise notify.EntregaFalhou("Forbidden: bot was blocked by the user")
+
+    monkeypatch.setattr(notify, "_enviar_um", falso)
+    avisos = notify.enviar_telegram(["oi"])
+    assert chamadas == ["111", "222", "333"]          # um bloqueio não impede os outros
+    assert len(avisos) == 1 and "222" in avisos[0]
+
+    monkeypatch.setattr(notify, "_enviar_um", lambda *a: (_ for _ in ()).throw(notify.EntregaFalhou("x")))
+    with pytest.raises(notify.EntregaFalhou):          # todos falharam: não conta como enviado
+        notify.enviar_telegram(["oi"])

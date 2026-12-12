@@ -40,13 +40,13 @@ try {
 
     if ($CpuOnly) {
         $env:JANAS_GPU = '0'
-        Write-Host "Abrindo $Model somente na CPU, com 8 GiB reservados fora do cache."
+        Write-Host "Abrindo $Model somente na CPU, com 6 GiB reservados fora do cache."
     } else {
         Remove-Item Env:JANAS_GPU -ErrorAction SilentlyContinue
-        Write-Host "Abrindo $Model com selecao automatica de GPU e 8 GiB reservados fora do cache."
+        Write-Host "Abrindo $Model com selecao automatica de GPU e 6 GiB reservados fora do cache."
     }
 
-    $chatArguments = @($Model, '--reserve', '8')
+    $chatArguments = @($Model, '--reserve', '6')
     if (-not $Tune) {
         $chatArguments += '--no-tune'
     }

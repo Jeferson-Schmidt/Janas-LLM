@@ -1,6 +1,15 @@
 param(
-    [ValidateSet('qwen3.6-35b-a3b', 'qwen3-next-80b-a3b-q')]
+    # qwen3.6-35b-a3b: o mais rapido (~700 tok/s de leitura, ~70 de geracao).
+    # qwen4-35b-a3b-gsq: Qwen4 GSQ-RCO de 3,25 bits, o melhor em raciocinio nos
+    #   testes de 11/12/2026; cabe inteiro na RAM, mas ~3x mais lento por token
+    #   (o Janas ainda nao roda o Qwen4 inteiro na GPU dedicada).
+    # qwen4-35b-a3b-q4: Qwen4 Q4_K_M (30,6 GB). qwen3-next-80b-a3b-q: o 80B.
+    [ValidateSet('qwen3.6-35b-a3b', 'qwen4-35b-a3b-gsq', 'qwen4-35b-a3b-q4', 'qwen3-next-80b-a3b-q')]
     [string]$Model = 'qwen3.6-35b-a3b',
+    # Limite de tokens de raciocinio quando o pedido nao diz (--reasoning-budget).
+    # -1 = sem limite (padrao). O Cline nao manda reasoning_effort; num modelo
+    # que pensa muito, um limite (ex.: 4096) evita respostas longas demais.
+    [int]$ReasoningBudget = -1,
     # O KV cache do contexto inteiro e alocado na partida: no modo automatico,
     # um valor maior tira memoria do cache de especialistas.
     # O AgenteV2 usa no maximo 65535 (config.CONTEXT_WINDOW).
@@ -14,10 +23,17 @@ param(
     # -Gpu:$false forca a CPU, como antes.
     [switch]$Gpu,
     # Memoria (GiB) para o cache de especialistas do Janas. 0 (padrao) =
-    # automatico, como antes: o Janas escolhe o tamanho e deixa --reserve 8 GiB
+    # automatico, como antes: o Janas escolhe o tamanho e deixa --reserve 6 GiB
     # para os outros programas. Com um valor, o cache fica fixo nesse tamanho.
     [ValidateRange(0, 1024)]
     [double]$Cache = 0,
+    # Tokens por bloco na leitura do prompt (JANAS_PREFILL_BLOCK). Cada bloco
+    # rele do SSD os especialistas que nao estao na memoria: blocos maiores
+    # releem menos vezes. 0 = padrao do Janas (256 no qwen35moe). 1024 desde
+    # 11/12/2026: no 80B (que le do SSD) a leitura do prompt subiu de 64 para
+    # 99-112 tok/s; no 35B com cache de 14 GiB, neutro (diferenca no ruido).
+    [ValidateSet(0, 256, 512, 1024, 2048, 4096)]
+    [int]$PrefillBlock = 1024,
     # Carrega tambem o modelo de embeddings (models\qwen3-embedding*.jns) e
     # liga /v1/embeddings, usado pelo RAG do AgenteV2 (rag.ps1 e a ferramenta
     # buscar_documentos). Ocupa ~2 GiB a mais de memoria.
@@ -50,15 +66,31 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $serverExecutable = Join-Path $projectRoot 'bin\janas\janas-server.exe'
 $modelDirectory = Join-Path $projectRoot 'models'
-$modelFile = Get-ChildItem -LiteralPath $modelDirectory -Filter "$Model*.jns" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+# Nome do parametro -> arquivo do modelo. O bloco MTP (...-mtp*.jns) fica ao
+# lado e o janas-server o carrega sozinho; ele nunca e o modelo principal.
+$modelFiles = @{
+    'qwen3.6-35b-a3b'      = 'qwen3.6-35b-a3b-q4km.jns'
+    'qwen4-35b-a3b-gsq'    = 'qwen4-35b-a3b-gsq-iq3xxs.jns'
+    'qwen4-35b-a3b-q4'     = 'qwen4-35b-a3b-gq4km.jns'
+    'qwen3-next-80b-a3b-q' = 'qwen3-next-80b-a3b-q4km.jns'
+}
+$modelFile = Get-Item -LiteralPath (Join-Path $modelDirectory $modelFiles[$Model]) -ErrorAction SilentlyContinue
+if (-not $modelFile) {
+    # nome diferente do esperado (outra quantizacao): o primeiro .jns com o prefixo, sem os blocos MTP
+    $modelFile = Get-ChildItem -LiteralPath $modelDirectory -Filter "$Model*.jns" -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -notmatch '-mtp' } | Select-Object -First 1
+}
 $previousModels = $env:JANAS_MODELS
 $previousGpu = $env:JANAS_GPU
 $previousGpuDevice = $env:JANAS_GPU_DEVICE
-$previousCacheHome = $env:XDG_CACHE_HOME
-# Cache do Janas (conversas guardadas pelo --keep-disk, ate 8 GiB por modelo,
-# perfil dos especialistas, tuning) fora do C:, que tem pouco espaco. Sem isso
-# ia para %LOCALAPPDATA%\janas. Vale so para o servidor iniciado aqui.
-$cacheDirectory = Join-Path $projectRoot 'cache'
+$previousCacheDir = $env:JANAS_CACHE_DIR
+$previousPrefillBlock = $env:JANAS_PREFILL_BLOCK
+# Cache do Janas (conversas guardadas pelo --keep-disk, perfil dos
+# especialistas, tuning) fora do C:, que tem pouco espaco. Sem isso ia para
+# %LOCALAPPDATA%\janas. Vale so para o servidor iniciado aqui. Desde a versao
+# de 09/12/2026 o Janas tem a variavel propria JANAS_CACHE_DIR (a pasta em si,
+# sem o "\janas" que ele acrescentava ao XDG_CACHE_HOME); a pasta e a mesma.
+$cacheDirectory = Join-Path $projectRoot 'cache\janas'
 
 if (-not (Test-Path -LiteralPath $serverExecutable)) {
     throw 'janas-server nao encontrado. Execute primeiro .\scripts\install-janas.ps1.'
@@ -120,12 +152,19 @@ if ($Cache -gt 0) {
 
 $env:JANAS_MODELS = $modelDirectory
 New-Item -ItemType Directory -Force -Path $cacheDirectory | Out-Null
-$env:XDG_CACHE_HOME = $cacheDirectory
+$env:JANAS_CACHE_DIR = $cacheDirectory
+if ($PrefillBlock -gt 0) {
+    $env:JANAS_PREFILL_BLOCK = "$PrefillBlock"
+}
+else {
+    Remove-Item Env:JANAS_PREFILL_BLOCK -ErrorAction SilentlyContinue
+}
 
 try {
     Write-Host "Janas Chat Web ($Model, contexto $Context): http://127.0.0.1:8080/test"
-    Write-Host "Cache do Janas (conversas guardadas, perfil dos especialistas): $cacheDirectory\janas"
-    $serverArguments = @($modelFile.FullName, '--host', '127.0.0.1', '--port', '8080', '--test', '--ctx', "$Context", '--reserve', '8', '--no-mcp', '--no-store')
+    Write-Host "Cache do Janas (conversas guardadas, perfil dos especialistas): $cacheDirectory"
+    if ($PrefillBlock -gt 0) { Write-Host "Bloco do prompt: $PrefillBlock tokens (JANAS_PREFILL_BLOCK)." }
+    $serverArguments = @($modelFile.FullName, '--host', '127.0.0.1', '--port', '8080', '--test', '--ctx', "$Context", '--reserve', '6', '--no-mcp', '--no-store')
     if ($Cache -gt 0) {
         # Ponto como separador decimal, qualquer que seja o idioma do Windows.
         $serverArguments += @('--cache', $Cache.ToString([Globalization.CultureInfo]::InvariantCulture))
@@ -133,6 +172,10 @@ try {
     }
     else {
         Write-Host 'Cache de especialistas automatico (o Janas escolhe; use -Cache GiB para fixar).'
+    }
+    if ($ReasoningBudget -ge 0) {
+        $serverArguments += @('--reasoning-budget', "$ReasoningBudget")
+        Write-Host "Raciocinio limitado a $ReasoningBudget tokens quando o pedido nao diz."
     }
     if ($embeddingFile) {
         $serverArguments += @('--embedding-model', $embeddingFile.FullName)
@@ -146,13 +189,13 @@ try {
     if ($usarGpu) {
         Remove-Item Env:JANAS_GPU -ErrorAction SilentlyContinue
         $env:JANAS_GPU_DEVICE = 'discrete'
-        Write-Host 'GPU discreta (padrao); 8 GiB reservados; armazenamento de conversas desativado. -CpuOnly para so a CPU.'
+        Write-Host 'GPU discreta (padrao); 6 GiB reservados; armazenamento de conversas desativado. -CpuOnly para so a CPU.'
     }
     else {
         $env:JANAS_GPU = '0'
         Remove-Item Env:JANAS_GPU_DEVICE -ErrorAction SilentlyContinue
         $serverArguments += '--no-gpu'
-        Write-Host 'CPU-only; 8 GiB reservados; armazenamento de conversas desativado.'
+        Write-Host 'CPU-only; 6 GiB reservados; armazenamento de conversas desativado.'
     }
 
     if ($DryRun) {
@@ -224,10 +267,17 @@ finally {
         $env:JANAS_GPU_DEVICE = $previousGpuDevice
     }
 
-    if ($null -eq $previousCacheHome) {
-        Remove-Item Env:XDG_CACHE_HOME -ErrorAction SilentlyContinue
+    if ($null -eq $previousCacheDir) {
+        Remove-Item Env:JANAS_CACHE_DIR -ErrorAction SilentlyContinue
     }
     else {
-        $env:XDG_CACHE_HOME = $previousCacheHome
+        $env:JANAS_CACHE_DIR = $previousCacheDir
+    }
+
+    if ($null -eq $previousPrefillBlock) {
+        Remove-Item Env:JANAS_PREFILL_BLOCK -ErrorAction SilentlyContinue
+    }
+    else {
+        $env:JANAS_PREFILL_BLOCK = $previousPrefillBlock
     }
 }

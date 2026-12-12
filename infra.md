@@ -62,16 +62,16 @@ Ficam em `D:\Janas LLM\models`, o mesmo valor de `JANAS_MODELS`.
 
 - O KV cache do contexto inteiro é alocado na partida. No modo automático, um contexto maior tira memória do cache de especialistas.
 - KV do 80B, em estimativa: ~0,8 GB em 65k e ~2,5 GB em 200k.
-- `--reserve 8` deixa 8 GiB para os outros programas. Com `-Cache`, quem valida o limite é o script.
+- `--reserve 6` deixa 6 GiB para os outros programas (era 8 até 11/12/2026). Com `-Cache`, quem valida o limite é o script.
 
 ## Cache do Janas
 
-- O `run-chat-web.ps1` define `XDG_CACHE_HOME=D:\Janas LLM\cache` só para o servidor que ele inicia. O cache fica em `D:\Janas LLM\cache\janas`, e não em `%LOCALAPPDATA%\janas` no C:, que tem pouco espaço.
+- O `run-chat-web.ps1` e o `run-benchmark.ps1` definem `JANAS_CACHE_DIR=D:\Janas LLM\cache\janas` (variável própria do Janas desde 09/12/2026; antes era `XDG_CACHE_HOME=D:\Janas LLM\cache`, que o Janas ainda aceita) só para o processo que iniciam. O cache fica em `D:\Janas LLM\cache\janas`, e não em `%LOCALAPPDATA%\janas` no C:, que tem pouco espaço.
 - **O que é:** conversas guardadas pelo `--keep-disk` (pastas `keep-<modelo>`, até 8 GiB por modelo; servem para não reler prompts longos depois de reiniciar), perfil dos especialistas (`experts-*.bin`), drafts e escolhas de desempenho (`tuning.txt`).
 - **Migração (01/12/2026):** 14,8 GB movidos do C: para cá, com o servidor parado.
 - **Confirmado no mesmo dia:** com o servidor iniciado pelo script, 10 conversas de ~1.760 tokens geraram 8 arquivos `.jkv` (996 MB, ~125 MB cada) em `D:\Janas LLM\cache\janas\keep-16f55fdb59393ae4`, e nenhum em `C:`.
 - **Pode apagar:** o conteúdo é recriado com o uso. A primeira leitura de cada prompt longo volta a ser lenta uma vez, e o tuning é refeito.
-- **Fora do script:** o `janas-bench` e o `janas-chat` rodados à mão continuam usando o `%LOCALAPPDATA%\janas`, a não ser que se defina `XDG_CACHE_HOME` antes.
+- **Fora do script:** o `janas-bench` e o `janas-chat` rodados à mão continuam usando o `%LOCALAPPDATA%\janas`, a não ser que se defina `JANAS_CACHE_DIR` (ou se passe `--cache-dir`) antes.
 - **Ainda fica no C:**, em `%LOCALAPPDATA%\janas`: `mcp`, `models` (vazia, os modelos estão em `models\`) e `chat_history`.
 
 ## Logs

@@ -85,22 +85,46 @@ def telegram_configurado() -> bool:
     return all(_credenciais())
 
 
-def enviar_telegram(mensagens: list[str]) -> None:
+def destinatarios(chat: str) -> list[str]:
+    """CHAT_ID pode ter vários ids separados por vírgula (ou ponto e vírgula/espaço)."""
+    vistos: list[str] = []
+    for parte in re.split(r"[,;\s]+", chat or ""):
+        if parte and parte not in vistos:
+            vistos.append(parte)
+    return vistos
+
+
+def _enviar_um(c: httpx.Client, token: str, chat: str, mensagens: list[str]) -> None:
+    for texto in mensagens:
+        try:
+            r = c.post(f"https://api.telegram.org/bot{token}/sendMessage",
+                       json={"chat_id": chat, "text": texto, "parse_mode": "HTML", "disable_web_page_preview": True})
+        except httpx.HTTPError as exc:
+            raise EntregaFalhou(f"falha de rede ao falar com o Telegram: {type(exc).__name__}") from exc
+        try:
+            corpo = r.json()
+        except ValueError:
+            corpo = {}
+        if r.status_code != 200 or not corpo.get("ok"):
+            raise EntregaFalhou(f"Telegram recusou ({r.status_code}): {str(corpo.get('description', ''))[:200]}")
+
+
+def enviar_telegram(mensagens: list[str]) -> list[str]:
+    """Envia a cada destinatário. Conta como entregue se ao menos um recebeu;
+    devolve os avisos de quem falhou (ex.: bloqueou o bot). Só falha se todos falharem."""
     token, chat = _credenciais()
-    if not token or not chat:
+    chats = destinatarios(chat)
+    if not token or not chats:
         raise EntregaFalhou("Telegram não configurado: preencha TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID no .env")
     from . import net  # noqa: F401  (carrega o truststore)
 
+    avisos: list[str] = []
     with httpx.Client(timeout=30) as c:
-        for texto in mensagens:
+        for destino in chats:
             try:
-                r = c.post(f"https://api.telegram.org/bot{token}/sendMessage",
-                           json={"chat_id": chat, "text": texto, "parse_mode": "HTML", "disable_web_page_preview": True})
-            except httpx.HTTPError as exc:
-                raise EntregaFalhou(f"falha de rede ao falar com o Telegram: {type(exc).__name__}") from exc
-            try:
-                corpo = r.json()
-            except ValueError:
-                corpo = {}
-            if r.status_code != 200 or not corpo.get("ok"):
-                raise EntregaFalhou(f"Telegram recusou ({r.status_code}): {str(corpo.get('description', ''))[:200]}")
+                _enviar_um(c, token, destino, mensagens)
+            except EntregaFalhou as exc:
+                avisos.append(f"chat {destino}: {exc}")
+    if len(avisos) == len(chats):
+        raise EntregaFalhou("; ".join(avisos))
+    return avisos

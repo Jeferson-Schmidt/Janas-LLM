@@ -1,0 +1,546 @@
+{
+ "label": "qwen4-35b-a3b-gsq",
+ "effort": "low",
+ "results": [
+  {
+   "id": "m1",
+   "cat": "matematica",
+   "ok": true,
+   "seconds": 20.2,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 86,
+    "completion_tokens": 589,
+    "total_tokens": 675,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 224
+    },
+    "janas": {
+     "context_used": 676,
+     "context_size": 16384,
+     "input_seconds": 0.7752952000009827,
+     "output_seconds": 19.2739956999867
+    }
+   },
+   "error": "",
+   "content": "## Resolução\n\n**Preços:**\n- Unidade avulsa: R$ 3,00\n- Pacote com 12: R$ 30,00 → R$ 2,50 por caneta\n\nComo o pacote é mais barato por unidade, quero usar o máximo de pacotes sem ultrapassar 50 canetas.\n\n**Máximo de pacotes:** ⌊50 ÷ 12⌋ = 4 pacotes → 4 × 12 = 48 canetas\n\nFaltam 50 − 48 = 2 canetas avulsas.\n\n**Custo:**\n- 4 pacotes: 4 × 30 = R$ 120,00\n- 2 avulsas: 2 × 3 = R$ 6,00\n- **Total: R$ 126,00**\n\n**Comparação com outras opções:**\n\n| Pacotes | Avulsas | Custo |\n|---|---|---|\n| 0 | 50 | R$ 150,00 |\n| 1 | 38 | R$ 144,00 |\n| 2 | 26 | R$ 138,00 |\n| 3 | 14 | R$ 132,00 |\n| 4 | 2 | **R$ 126,00** |\n\n(Comprar 5 pacotes = 60 canetas custaria R$ 150,00, e ainda não seria exatamente 50.)\n\nRESPOSTA: 126",
+   "reasoning_chars": 483
+  },
+  {
+   "id": "m2",
+   "cat": "matematica",
+   "ok": true,
+   "seconds": 4.6,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 77,
+    "completion_tokens": 127,
+    "total_tokens": 204,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 16
+    },
+    "janas": {
+     "context_used": 205,
+     "context_size": 16384,
+     "input_seconds": 0.6843952000126592,
+     "output_seconds": 3.8007278999939444
+    }
+   },
+   "error": "",
+   "content": "Seja x o preço da bola. Então o taco custa x + 1,00.\n\nx + (x + 1,00) = 1,10\n2x = 0,10\nx = 0,05\n\nConfirmando: bola R$ 0,05 + taco R$ 1,05 = R$ 1,10, e a diferença é exatamente R$ 1,00. ✓\n\nRESPOSTA: 0,05",
+   "reasoning_chars": 29
+  },
+  {
+   "id": "m3",
+   "cat": "matematica",
+   "ok": true,
+   "seconds": 4.4,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 52,
+    "completion_tokens": 131,
+    "total_tokens": 183,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 45
+    },
+    "janas": {
+     "context_used": 184,
+     "context_size": 16384,
+     "input_seconds": 0.5078975999931572,
+     "output_seconds": 3.796382399981667
+    }
+   },
+   "error": "",
+   "content": "A palavra **BANANA** tem 6 letras, sendo:\n- A repetida 3 vezes\n- N repetida 2 vezes\n- B uma vez\n\nNúmero de ordenações distintas:\n\n$$\\frac{6!}{3!\\,2!\\,1!} = \\frac{720}{6 \\cdot 2} = 60$$\n\nRESPOSTA: 60",
+   "reasoning_chars": 91
+  },
+  {
+   "id": "m4",
+   "cat": "matematica",
+   "ok": true,
+   "seconds": 5.6,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 73,
+    "completion_tokens": 158,
+    "total_tokens": 231,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 36
+    },
+    "janas": {
+     "context_used": 232,
+     "context_size": 16384,
+     "input_seconds": 0.6616545000069891,
+     "output_seconds": 4.830245699980878
+    }
+   },
+   "error": "",
+   "content": "Ao lançar dois dados comuns, há 6 × 6 = 36 resultados equiprováveis.\n\nOs pares cuja soma é 8 são:\n- (2, 6)\n- (3, 5)\n- (4, 4)\n- (5, 3)\n- (6, 2)\n\nSão 5 casos favoráveis. Logo, a probabilidade é 5/36 (que já está irredutível, pois 5 é primo e não divide 36).\n\nRESPOSTA: 5/36",
+   "reasoning_chars": 56
+  },
+  {
+   "id": "m5",
+   "cat": "matematica",
+   "ok": true,
+   "seconds": 4.8,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 94,
+    "completion_tokens": 114,
+    "total_tokens": 208,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 35
+    },
+    "janas": {
+     "context_used": 209,
+     "context_size": 16384,
+     "input_seconds": 0.7877724000063608,
+     "output_seconds": 3.9051484999945387
+    }
+   },
+   "error": "",
+   "content": "Às 15h, o primeiro trem já percorreu 80 km (1 hora a 80 km/h). A velocidade relativa é 120 − 80 = 40 km/h, logo são necessários 80/40 = 2 horas, isto é, às 17h.\n\nRESPOSTA: 17h",
+   "reasoning_chars": 79
+  },
+  {
+   "id": "m6",
+   "cat": "matematica",
+   "ok": true,
+   "seconds": 6.1,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 203,
+    "total_tokens": 303,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 68
+    },
+    "janas": {
+     "context_used": 304,
+     "context_size": 16384,
+     "input_seconds": 0.8317768000124488,
+     "output_seconds": 5.193210000019462
+    }
+   },
+   "error": "",
+   "content": "**Resolução:**\n\nVazões por hora:\n- Torneira A: 1/6 do tanque\n- Torneira B: 1/3 do tanque\n- Ralo: −1/4 do tanque\n\nVazão líquida:\n\n1/6 + 1/3 − 1/4 = 2/12 + 4/12 − 3/12 = 3/12 = 1/4 do tanque por hora\n\nTempo para encher: 1 ÷ (1/4) = 4 horas.\n\nRESPOSTA: 4",
+   "reasoning_chars": 89
+  },
+  {
+   "id": "m7",
+   "cat": "matematica",
+   "ok": true,
+   "seconds": 8.3,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 68,
+    "completion_tokens": 276,
+    "total_tokens": 344,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 79
+    },
+    "janas": {
+     "context_used": 345,
+     "context_size": 16384,
+     "input_seconds": 0.5955767999912496,
+     "output_seconds": 7.659063700004481
+    }
+   },
+   "error": "",
+   "content": "## Resolução\n\n**Contagens básicas (de 1 a 1000):**\n\n- Divisíveis por 3: ⌊1000/3⌋ = **333**\n- Divisíveis por 5: ⌊1000/5⌋ = **200**\n- Divisíveis por 15: ⌊1000/15⌋ = **66**\n\n**Divisíveis por 3 ou por 5 (inclusão-exclusão):**\n\n$$333 + 200 - 66 = 467$$\n\n**Excluindo os divisíveis por 15** (que são exatamente os que estão na união e são múltiplos de 15):\n\n$$467 - 66 = 401$$\n\nRESPOSTA: 401",
+   "reasoning_chars": 148
+  },
+  {
+   "id": "m8",
+   "cat": "matematica",
+   "ok": true,
+   "seconds": 4.5,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 54,
+    "completion_tokens": 137,
+    "total_tokens": 191,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 56
+    },
+    "janas": {
+     "context_used": 192,
+     "context_size": 16384,
+     "input_seconds": 0.504867200012086,
+     "output_seconds": 3.908350000019709
+    }
+   },
+   "error": "",
+   "content": "7 ≡ 2 (mód 5), e 2⁴ = 16 ≡ 1 (mód 5). Como 100 é múltiplo de 4: 7^100 = (2⁴)^25 ≡ 1^25 = 1 (mód 5).\n\nRESPOSTA: 1",
+   "reasoning_chars": 79
+  },
+  {
+   "id": "m9",
+   "cat": "matematica",
+   "ok": true,
+   "seconds": 16.7,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 66,
+    "completion_tokens": 532,
+    "total_tokens": 598,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 223
+    },
+    "janas": {
+     "context_used": 599,
+     "context_size": 16384,
+     "input_seconds": 0.6039835999908973,
+     "output_seconds": 16.00001929992868
+    }
+   },
+   "error": "",
+   "content": "## Resolução\n\nComo $n^2+n = n(n+1)$, o produto de dois consecutivos é **sempre divisível por 2**. Logo, basta exigir a divisibilidade por 3:\n\n- Se $n \\equiv 0 \\pmod 3$: $n$ é múltiplo de 3 ✓\n- Se $n \\equiv 2 \\pmod 3$: $n+1$ é múltiplo de 3 ✓\n- Se $n \\equiv 1 \\pmod 3$: nenhum dos fatores é múltiplo de 3 ✗\n\nPortanto, os valores válidos são os $n$ com $n \\equiv 0$ ou $2 \\pmod 3$, ou seja, todos exceto $n \\equiv 1 \\pmod 3$.\n\n**Soma total de 1 a 100:**\n$$\\frac{100\\cdot 101}{2} = 5050$$\n\n**Soma dos descartados** ($n = 1, 4, 7, \\dots, 100$): são 34 termos, com\n$$\\frac{34(1+100)}{2} = 1717$$\n\n**Soma buscada:**\n$$5050 - 1717 = 3333$$\n\nRESPOSTA: 3333",
+   "reasoning_chars": 397
+  },
+  {
+   "id": "l1",
+   "cat": "logica",
+   "ok": true,
+   "seconds": 8.2,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 88,
+    "completion_tokens": 210,
+    "total_tokens": 298,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 110
+    },
+    "janas": {
+     "context_used": 299,
+     "context_size": 16384,
+     "input_seconds": 0.7805364000087138,
+     "output_seconds": 7.336884700023802
+    }
+   },
+   "error": "",
+   "content": "**Análise:**\n\n- Se A é cavaleiro → B é patife → a frase de B é falsa → A e C **não** são do mesmo tipo → C é patife.\n- Se A é patife → a afirmação é falsa, logo B é cavaleiro → B diz a verdade → A e C são do mesmo tipo → C é patife.\n\nEm ambos os casos, C é patife.\n\nRESPOSTA: patife",
+   "reasoning_chars": 355
+  },
+  {
+   "id": "l2",
+   "cat": "logica",
+   "ok": true,
+   "seconds": 15.3,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 106,
+    "completion_tokens": 380,
+    "total_tokens": 486,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 56
+    },
+    "janas": {
+     "context_used": 487,
+     "context_size": 16384,
+     "input_seconds": 0.9017891000112286,
+     "output_seconds": 14.26907860004576
+    }
+   },
+   "error": "",
+   "content": "**Raciocínio:**\n\nComo **todos** os rótulos estão errados, a caixa rotulada \"Mistas\" necessariamente **não** é mista — ela contém apenas maçãs ou apenas laranjas. Portanto, basta tirar **uma** fruta dessa caixa:\n\n- Se sair uma **maçã** → essa caixa é \"Maçãs\". Então a caixa rotulada \"Laranjas\" não pode ser laranjas (rótulo errado) nem maçãs (já resolvidas) → é \"Mistas\". E a caixa rotulada \"Mistas\" ... corrigindo: a caixa rotulada \"Maçãs\" não pode ser maçãs, nem laranjas (já usadas) → é \"Laranjas\".\n- Se sair uma **laranja** → simetricamente: \"Laranjas\", e a caixa rotulada \"Maçãs\" vira \"Mistas\", e a rotulada \"Mistas\"... corrigindo: a caixa rotulada \"Maçãs\" não pode ser maçãs, nem mistas (já usadas) → ela é... a caixa rotulada \"Mistas\" é laranjas, então a rotulada \"Maçãs\" é mistas e a rotulada \"Laranjas\" é maçãs.\n\nEm ambos os casos, uma única fruta resolve tudo. (Tirar de uma caixa rotulada \"Maçãs\" ou \"Laranjas\" não garantiria a dedução.)\n\nRESPOSTA: Mistas",
+   "reasoning_chars": 218
+  },
+  {
+   "id": "l3",
+   "cat": "logica",
+   "ok": true,
+   "seconds": 3.8,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 56,
+    "completion_tokens": 91,
+    "total_tokens": 147,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 28
+    },
+    "janas": {
+     "context_used": 148,
+     "context_size": 16384,
+     "input_seconds": 0.5101852999941912,
+     "output_seconds": 3.191010100003041
+    }
+   },
+   "error": "",
+   "content": "100 ÷ 7 = 14 semanas e 2 dias de resto (7 × 14 = 98).\n\nPartindo de quarta-feira, 98 dias depois ainda é quarta-feira; mais 2 dias → sexta-feira.\n\nRESPOSTA: Sexta-feira",
+   "reasoning_chars": 56
+  },
+  {
+   "id": "l4",
+   "cat": "logica",
+   "ok": true,
+   "seconds": 4.9,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 66,
+    "completion_tokens": 125,
+    "total_tokens": 191,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 28
+    },
+    "janas": {
+     "context_used": 192,
+     "context_size": 16384,
+     "input_seconds": 0.5868615000072168,
+     "output_seconds": 4.197693599991908
+    }
+   },
+   "error": "",
+   "content": "A sequência corresponde a n(n+1): 1·2=2, 2·3=6, 3·4=12, 4·5=20, 5·6=30. O próximo termo é 6·7 = 42 (as diferenças aumentam de 2 em 2: 4, 6, 8, 10, 12).\n\nRESPOSTA: 42",
+   "reasoning_chars": 53
+  },
+  {
+   "id": "c1",
+   "cat": "codigo",
+   "ok": true,
+   "seconds": 33.7,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 88,
+    "completion_tokens": 1031,
+    "total_tokens": 1119,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 652
+    },
+    "janas": {
+     "context_used": 1120,
+     "context_size": 16384,
+     "input_seconds": 0.7809912999437074,
+     "output_seconds": 32.84294069999305
+    }
+   },
+   "error": "",
+   "content": "```python\nimport re\n\n\ndef is_valid_cpf(cpf: str) -> bool:\n    \"\"\"\n    Verifica se a string corresponde a um CPF brasileiro valido.\n\n    Aceita a forma com ou sem pontuacao/mascara, por exemplo:\n        \"123.456.789-09\" ou \"12345678909\".\n\n    Regras:\n      - apenas 11 digitos depois de remover qualquer caracter nao numerico;\n      - sao rejeitadas sequencias de 11 digitos identicos (ex.: \"111.111.111-11\");\n      - os dois digitos verificadores (mod 11) devem conferir.\n    \"\"\"\n    if not isinstance(cpf, str):\n        return False\n\n    digitos = re.sub(r\"\\D\", \"\", cpf)\n\n    if len(digitos) != 11:\n        return False\n\n    if len(set(digitos)) == 1:  # todos os digitos iguais\n        return False\n\n    def digito_verificador(sequencia, pesos):\n        soma = sum(int(d) * p for d, p in zip(sequencia, pesos))\n        resto = soma % 11\n        return 0 if resto < 2 else 11 - resto\n\n    dv1 = digito_verificador(digitos[:9], range(10, 1, -1))\n    dv2 = digito_verificador(digitos[:10], range(11, 1, -1))\n\n    return int(digitos[9]) == dv1 and int(digitos[10]) == dv2\n```",
+   "reasoning_chars": 2044
+  },
+  {
+   "id": "c2",
+   "cat": "codigo",
+   "ok": true,
+   "seconds": 5.4,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 80,
+    "completion_tokens": 169,
+    "total_tokens": 249,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 8
+    },
+    "janas": {
+     "context_used": 250,
+     "context_size": 16384,
+     "input_seconds": 0.6705109999966226,
+     "output_seconds": 4.637728000023344
+    }
+   },
+   "error": "",
+   "content": "```python\ndef merge_intervals(intervals: list[list[int]]) -> list[list[int]]:\n    \"\"\"Une intervalos sobrepostos ou contíguos e devolve-os ordenados pelo inicio.\"\"\"\n    if not intervals:\n        return []\n\n    ordered = sorted((int(start), int(end)) for start, end in intervals)\n    merged: list[list[int]] = [list(ordered[0])]\n\n    for start, end in ordered[1:]:\n        last = merged[-1]\n        if start <= last[1]:  # sobreposicao ou contacto (end == start)\n            last[1] = max(last[1], end)\n        else:\n            merged.append([start, end])\n\n    return merged\n```",
+   "reasoning_chars": 35
+  },
+  {
+   "id": "c3",
+   "cat": "codigo",
+   "ok": true,
+   "seconds": 6.7,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 72,
+    "completion_tokens": 224,
+    "total_tokens": 296,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 3
+    },
+    "janas": {
+     "context_used": 297,
+     "context_size": 16384,
+     "input_seconds": 0.6552483000050415,
+     "output_seconds": 6.016341299997293
+    }
+   },
+   "error": "",
+   "content": "```python\ndef roman_to_int(s: str) -> int:\n    \"\"\"Converte um numeral romano válido (1 a 3999) em inteiro.\"\"\"\n    values = {\n        'I': 1, 'V': 5, 'X': 10, 'L': 50,\n        'C': 100, 'D': 500, 'M': 1000,\n    }\n    total = 0\n    prev = 0\n    for ch in reversed(s):\n        if ch not in values:\n            raise ValueError(f\"Símbolo romano inválido: {ch!r}\")\n        value = values[ch]\n        if value < prev:\n            total -= value\n        else:\n            total += value\n            prev = value\n    if not (1 <= total <= 3999):\n        raise ValueError(f\"Valor fora do intervalo permitido (1-3999): {total}\")\n    return total\n```",
+   "reasoning_chars": 12
+  },
+  {
+   "id": "e1",
+   "cat": "extracao",
+   "ok": true,
+   "seconds": 4.5,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 238,
+    "completion_tokens": 139,
+    "total_tokens": 377,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 3
+    },
+    "janas": {
+     "context_used": 378,
+     "context_size": 16384,
+     "input_seconds": 1.6824427000028663,
+     "output_seconds": 2.7608692000067094
+    }
+   },
+   "error": "",
+   "content": "{\n  \"orgao\": \"PREFEITURA MUNICIPAL DE SANTA LUZIA DO NORTE\",\n  \"inscricoes_ate\": \"2027-02-02\",\n  \"cargos\": [\n    {\n      \"cargo\": \"Agente Administrativo\",\n      \"vagas\": 12,\n      \"salario\": 2850.40\n    },\n    {\n      \"cargo\": \"Motorista\",\n      \"vagas\": 3,\n      \"salario\": 2100.00\n    }\n  ]\n}",
+   "reasoning_chars": 12
+  },
+  {
+   "id": "i1",
+   "cat": "instrucoes",
+   "ok": false,
+   "seconds": 13.6,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 64,
+    "completion_tokens": 362,
+    "total_tokens": 426,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 289
+    },
+    "janas": {
+     "context_used": 427,
+     "context_size": 16384,
+     "input_seconds": 0.5687155999985407,
+     "output_seconds": 12.980074100050842
+    }
+   },
+   "error": "",
+   "content": "A fotossíntese é o processo pelo qual as plantas convertem a luz do sol em energia química. Nessa reação, a água e o gás carbônico se transformam em açúcares, liberando oxigênio para o ar. Assim, a natureza mantém a vida no planeta, pois gera alimento e gases essenciais para os seres vivos.",
+   "reasoning_chars": 964
+  },
+  {
+   "id": "i2",
+   "cat": "instrucoes",
+   "ok": true,
+   "seconds": 3.7,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 65,
+    "completion_tokens": 101,
+    "total_tokens": 166,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 74
+    },
+    "janas": {
+     "context_used": 167,
+     "context_size": 16384,
+     "input_seconds": 0.5732202999934088,
+     "output_seconds": 2.9944886999728624
+    }
+   },
+   "error": "",
+   "content": "1. Abacaxi\n2. Banana\n3. Laranja\n4. Maçã\n5. Uva",
+   "reasoning_chars": 214
+  },
+  {
+   "id": "k1",
+   "cat": "conhecimento",
+   "ok": true,
+   "seconds": 2.8,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 59,
+    "completion_tokens": 61,
+    "total_tokens": 120,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 23
+    },
+    "janas": {
+     "context_used": 121,
+     "context_size": 16384,
+     "input_seconds": 0.5110521000024164,
+     "output_seconds": 2.237796699984756
+    }
+   },
+   "error": "",
+   "content": "O elemento de número atômico 74 é o tungstênio (também chamado de wolfrâmio), símbolo W.\n\nRESPOSTA: tungstênio",
+   "reasoning_chars": 71
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+﻿{
+    "tuned":  2,
+    "running":  false,
+    "fraction":  1.000,
+    "seconds":  51.2,
+    "kind":  null,
+    "devices":  "",
+    "threads":  0,
+    "loading":  false,
+    "long":  false,
+    "hardware":  "same",
+    "changes":  "",
+    "eco_cost":  {
+                     "prompt":  0.057,
+                     "reply":  0.000
+                 },
+    "error":  ""
+}

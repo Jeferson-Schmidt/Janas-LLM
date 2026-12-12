@@ -42,7 +42,7 @@ $serverArguments = @($modelFile.FullName,
     '--host', '127.0.0.1', 
     '--port', '8080', 
     '--ctx', "$Context", 
-    '--reserve', '8', 
+    '--reserve', '6', 
     '--no-store'
 )
 
@@ -150,7 +150,7 @@ $serverArguments = @($modelFile.FullName,
     '--host', '127.0.0.1', 
     '--port', '8080', 
     '--ctx', "$Context", 
-    '--reserve', '8', 
+    '--reserve', '6', 
     '--no-store'
 )
 
@@ -258,7 +258,7 @@ $serverArguments = @($modelFile.FullName,
     '--host', '127.0.0.1', 
     '--port', '8080', 
     '--ctx', "$Context", 
-    '--reserve', '8', 
+    '--reserve', '6', 
     '--no-store'
 )
 
@@ -383,7 +383,7 @@ $serverArguments = @($modelFile.FullName,
     '--host', '127.0.0.1', 
     '--port', '8080', 
     '--ctx', "$Context", 
-    '--reserve', '8', 
+    '--reserve', '6', 
     '--no-store'
 )
 
@@ -469,7 +469,7 @@ $serverArguments = @($modelFile.FullName,
     '--host', '127.0.0.1', 
     '--port', '8080', 
     '--ctx', "$Context", 
-    '--reserve', '8', 
+    '--reserve', '6', 
     '--no-store'
 )
 
@@ -750,7 +750,7 @@ $serverArguments = @($modelFile.FullName,
     '--host', '127.0.0.1', 
     '--port', '8080', 
     '--ctx', "$Context", 
-    '--reserve', '8', 
+    '--reserve', '6', 
     '--no-store'
 )
 
@@ -861,7 +861,7 @@ if (-not (Test-Path -LiteralPath $serverExecutable)) {
         '--host', '127.0.0.1', 
         '--port', '8080', 
         '--ctx', "$Context", 
-        '--reserve', '8', 
+        '--reserve', '6', 
         '--no-store'
     )
 
@@ -958,7 +958,7 @@ $serverArguments = @($modelFile.FullName,
     '--host', '127.0.0.1', 
     '--port', '8080', 
     '--ctx', "$Context", 
-    '--reserve', '8', 
+    '--reserve', '6', 
     '--no-store'
 )
 

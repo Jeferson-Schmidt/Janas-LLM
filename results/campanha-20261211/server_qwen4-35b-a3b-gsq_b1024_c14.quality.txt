@@ -1,0 +1,21 @@
+﻿qwen4-35b-a3b-gsq m1  OK    20.2s tok=589 fim=stop 
+qwen4-35b-a3b-gsq m2  OK     4.6s tok=127 fim=stop 
+qwen4-35b-a3b-gsq m3  OK     4.4s tok=131 fim=stop 
+qwen4-35b-a3b-gsq m4  OK     5.6s tok=158 fim=stop 
+qwen4-35b-a3b-gsq m5  OK     4.8s tok=114 fim=stop 
+qwen4-35b-a3b-gsq m6  OK     6.1s tok=203 fim=stop 
+qwen4-35b-a3b-gsq m7  OK     8.3s tok=276 fim=stop 
+qwen4-35b-a3b-gsq m8  OK     4.5s tok=137 fim=stop 
+qwen4-35b-a3b-gsq m9  OK    16.7s tok=532 fim=stop 
+qwen4-35b-a3b-gsq l1  OK     8.2s tok=210 fim=stop 
+qwen4-35b-a3b-gsq l2  OK    15.3s tok=380 fim=stop 
+qwen4-35b-a3b-gsq l3  OK     3.8s tok=91 fim=stop 
+qwen4-35b-a3b-gsq l4  OK     4.9s tok=125 fim=stop 
+qwen4-35b-a3b-gsq c1  OK    33.7s tok=1031 fim=stop 
+qwen4-35b-a3b-gsq c2  OK     5.4s tok=169 fim=stop 
+qwen4-35b-a3b-gsq c3  OK     6.7s tok=224 fim=stop 
+qwen4-35b-a3b-gsq e1  OK     4.5s tok=139 fim=stop 
+qwen4-35b-a3b-gsq i1  ERR   13.6s tok=362 fim=stop 
+qwen4-35b-a3b-gsq i2  OK     3.7s tok=101 fim=stop 
+qwen4-35b-a3b-gsq k1  OK     2.8s tok=61 fim=stop 
+== qwen4-35b-a3b-gsq: 19/20 certas, 178 s, 5160 tokens gerados

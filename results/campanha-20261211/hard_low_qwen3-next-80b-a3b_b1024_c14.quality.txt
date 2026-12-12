@@ -1,0 +1,14 @@
+﻿qwen3-next-80b-a3b h1  OK    31.0s tok=1353 fim=stop 
+qwen3-next-80b-a3b h2  OK    12.7s tok=576 fim=stop 
+qwen3-next-80b-a3b h3  OK    18.7s tok=784 fim=stop 
+qwen3-next-80b-a3b h4  OK    11.8s tok=465 fim=stop 
+qwen3-next-80b-a3b h5  OK    14.8s tok=717 fim=stop 
+qwen3-next-80b-a3b h6  OK    15.3s tok=585 fim=stop 
+qwen3-next-80b-a3b h7  OK    15.6s tok=788 fim=stop 
+qwen3-next-80b-a3b h8  OK    15.2s tok=690 fim=stop 
+qwen3-next-80b-a3b h9  OK    11.8s tok=332 fim=stop 
+qwen3-next-80b-a3b h10 OK    23.3s tok=898 fim=stop 
+qwen3-next-80b-a3b h11 OK    27.6s tok=1221 fim=stop 
+qwen3-next-80b-a3b c4  ERR   15.4s tok=493 fim=stop 
+qwen3-next-80b-a3b c5  ERR   10.2s tok=208 fim=stop 
+== qwen3-next-80b-a3b: 11/13 certas, 223 s, 9110 tokens gerados

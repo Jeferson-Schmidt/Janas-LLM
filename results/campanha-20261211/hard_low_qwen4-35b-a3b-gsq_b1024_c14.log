@@ -1,0 +1,60 @@
+janas-server: opening D:\Janas LLM\models\qwen4-35b-a3b-gsq-iq3xxs.jns...
+janas-server: multi-token prediction from D:\Janas LLM\models/qwen4-35b-a3b-gsq-iq3xxs-mtp.jns
+janas: model opened in 2.1 s: Qwen4 35B A3B GSQ-RCO, context 16384 tokens
+janas-server: CPU AMD Ryzen 9 7900X 12-Core Processor; instructions: sse4.2 avx fma f16c avx2 avx512f avx512dq avx512bw avx512vl avx512vnni avx512-bf16 avx512vbmi avx512vbmi2 avx512ifma avx512vpopcntdq
+janas-server: Qwen4 35B A3B GSQ-RCO (qwen4exp), context 16384 tokens, expert cache 14.0 GiB, up to 24 compute threads, avx512-vnni (512-bit tiles) kernels, GPU present (active, on blocks), drafts from the MTP block, the whole model in memory (16.8 GB), loading in the background
+janas-server: model 'qwen4-35b-a3b-gsq-iq3xxs' on http://127.0.0.1:8080/v1; Ctrl+C stops it
+janas-server: GET /v1/models (0 bytes)
+janas-server: POST /v1/chat/completions (261 bytes)
+janas: reply 1: stop; prompt 63 tokens in 0.7 s (84.9 tok/s, first token after 0.8 s), reply 524 tokens in 19.7 s (26.65 tok/s), 0 MB read, context 588 of 16384
+janas-server: reply, prompt 63 (0 computed before), output 524 tokens, first token 0.81 s, total 20.42 s, threads 12/12, drafts 258/303, peak memory 15.05 GiB
+janas-server: 63 prompt tokens (0 already computed), 524 generated in 1 replies; 1 conversations kept (34 MiB), 6 on disk (769 MiB)
+janas-server: POST /v1/chat/completions (240 bytes)
+janas: reply 2: stop; prompt 60 tokens in 0.5 s (109.2 tok/s, first token after 0.6 s), reply 421 tokens in 9.4 s (44.67 tok/s), 0 MB read, context 482 of 16384
+janas-server: reply, prompt 60 (0 computed before), output 421 tokens, first token 0.61 s, total 9.98 s, threads 12/12, drafts 340/383, peak memory 15.21 GiB
+janas-server: 60 prompt tokens (0 already computed), 421 generated in 1 replies; 2 conversations kept (168 MiB), 6 on disk (769 MiB)
+janas-server: POST /v1/chat/completions (334 bytes)
+janas: reply 3: stop; prompt 84 tokens in 0.7 s (116.2 tok/s, first token after 0.8 s), reply 343 tokens in 9.0 s (38.02 tok/s), 0 MB read, context 428 of 16384
+janas-server: reply, prompt 84 (0 computed before), output 343 tokens, first token 0.79 s, total 9.75 s, threads 12/12, drafts 260/340, peak memory 15.34 GiB
+janas-server: 84 prompt tokens (0 already computed), 343 generated in 1 replies; 2 conversations kept (167 MiB), 6 on disk (769 MiB)
+janas-server: POST /v1/chat/completions (325 bytes)
+janas: reply 4: stop; prompt 69 tokens in 0.6 s (115.3 tok/s, first token after 0.7 s), reply 447 tokens in 12.0 s (37.32 tok/s), 0 MB read, context 517 of 16384
+janas-server: reply, prompt 69 (0 computed before), output 447 tokens, first token 0.66 s, total 12.59 s, threads 12/12, drafts 322/381, peak memory 15.36 GiB
+janas-server: 69 prompt tokens (0 already computed), 447 generated in 1 replies; 2 conversations kept (166 MiB), 6 on disk (769 MiB)
+janas-server: POST /v1/chat/completions (244 bytes)
+janas: reply 5: stop; prompt 57 tokens in 0.5 s (111.8 tok/s, first token after 0.6 s), reply 334 tokens in 10.3 s (32.29 tok/s), 0 MB read, context 392 of 16384
+janas-server: reply, prompt 57 (0 computed before), output 334 tokens, first token 0.57 s, total 10.86 s, threads 12/12, drafts 226/328, peak memory 15.37 GiB
+janas-server: 57 prompt tokens (0 already computed), 334 generated in 1 replies; 2 conversations kept (167 MiB), 6 on disk (769 MiB)
+janas-server: POST /v1/chat/completions (343 bytes)
+janas: reply 6: stop; prompt 115 tokens in 0.9 s (128.8 tok/s, first token after 1.0 s), reply 419 tokens in 10.4 s (40.13 tok/s), 0 MB read, context 535 of 16384
+janas-server: reply, prompt 115 (0 computed before), output 419 tokens, first token 0.95 s, total 11.34 s, threads 12/12, drafts 328/436, peak memory 15.37 GiB
+janas-server: 115 prompt tokens (0 already computed), 419 generated in 1 replies; 2 conversations kept (166 MiB), 6 on disk (769 MiB)
+janas-server: POST /v1/chat/completions (269 bytes)
+janas: reply 7: stop; prompt 70 tokens in 0.6 s (108.0 tok/s, first token after 0.7 s), reply 174 tokens in 4.1 s (41.96 tok/s), 0 MB read, context 245 of 16384
+janas-server: reply, prompt 70 (0 computed before), output 174 tokens, first token 0.71 s, total 4.80 s, threads 12/12, drafts 137/167, peak memory 15.40 GiB
+janas-server: 70 prompt tokens (0 already computed), 174 generated in 1 replies; 2 conversations kept (168 MiB), 6 on disk (769 MiB)
+janas-server: POST /v1/chat/completions (273 bytes)
+janas: reply 8: stop; prompt 68 tokens in 0.6 s (118.2 tok/s, first token after 0.6 s), reply 582 tokens in 12.5 s (46.45 tok/s), 0 MB read, context 651 of 16384
+janas-server: reply, prompt 68 (0 computed before), output 582 tokens, first token 0.64 s, total 13.11 s, threads 12/12, drafts 480/544, peak memory 15.40 GiB
+janas-server: 68 prompt tokens (0 already computed), 582 generated in 1 replies; 2 conversations kept (164 MiB), 6 on disk (769 MiB)
+janas-server: POST /v1/chat/completions (262 bytes)
+janas: reply 9: stop; prompt 65 tokens in 0.6 s (112.5 tok/s, first token after 0.6 s), reply 151 tokens in 3.7 s (40.41 tok/s), 0 MB read, context 217 of 16384
+janas-server: reply, prompt 65 (0 computed before), output 151 tokens, first token 0.64 s, total 4.32 s, threads 12/12, drafts 119/145, peak memory 15.40 GiB
+janas-server: 65 prompt tokens (0 already computed), 151 generated in 1 replies; 2 conversations kept (169 MiB), 6 on disk (769 MiB)
+janas-server: POST /v1/chat/completions (426 bytes)
+janas: reply 10: stop; prompt 100 tokens in 0.8 s (122.6 tok/s, first token after 0.9 s), reply 374 tokens in 12.5 s (29.87 tok/s), 0 MB read, context 475 of 16384
+janas-server: reply, prompt 100 (0 computed before), output 374 tokens, first token 0.88 s, total 13.35 s, threads 12/12, drafts 241/365, peak memory 15.40 GiB
+janas-server: 100 prompt tokens (0 already computed), 374 generated in 1 replies; 2 conversations kept (164 MiB), 6 on disk (769 MiB)
+janas-server: POST /v1/chat/completions (456 bytes)
+janas: reply 11: stop; prompt 117 tokens in 0.9 s (125.9 tok/s, first token after 1.0 s), reply 1083 tokens in 39.4 s (27.50 tok/s), 0 MB read, context 1201 of 16384
+janas-server: reply, prompt 117 (0 computed before), output 1083 tokens, first token 0.99 s, total 40.33 s, threads 12/12, drafts 619/927, peak memory 15.40 GiB
+janas-server: 117 prompt tokens (0 already computed), 1083 generated in 1 replies; 2 conversations kept (167 MiB), 6 on disk (769 MiB)
+janas-server: POST /v1/chat/completions (385 bytes)
+janas: reply 12: stop; prompt 89 tokens in 0.8 s (113.3 tok/s, first token after 0.9 s), reply 1828 tokens in 52.4 s (34.92 tok/s), 0 MB read, context 1918 of 16384
+janas-server: reply, prompt 89 (0 computed before), output 1828 tokens, first token 0.85 s, total 53.16 s, threads 12/12, drafts 1335/1858, peak memory 15.44 GiB
+janas-server: 89 prompt tokens (0 already computed), 1828 generated in 1 replies; 2 conversations kept (177 MiB), 6 on disk (769 MiB)
+janas-server: POST /v1/chat/completions (408 bytes)
+janas: reply 13: stop; prompt 97 tokens in 0.8 s (118.9 tok/s, first token after 0.9 s), reply 496 tokens in 12.1 s (41.13 tok/s), 0 MB read, context 594 of 16384
+janas-server: reply, prompt 97 (0 computed before), output 496 tokens, first token 0.88 s, total 12.88 s, threads 12/12, drafts 390/482, peak memory 15.47 GiB
+janas-server: 97 prompt tokens (0 already computed), 496 generated in 1 replies; 2 conversations kept (186 MiB), 6 on disk (769 MiB)
+janas-server: not kept on the disk: 1 conversation quicker read again than read back

@@ -1,0 +1,21 @@
+﻿qwen4-35b-a3b m1  OK    14.8s tok=289 fim=stop 
+qwen4-35b-a3b m2  OK    14.0s tok=322 fim=stop 
+qwen4-35b-a3b m3  OK     5.5s tok=119 fim=stop 
+qwen4-35b-a3b m4  OK     5.7s tok=146 fim=stop 
+qwen4-35b-a3b m5  OK     6.0s tok=126 fim=stop 
+qwen4-35b-a3b m6  OK    19.7s tok=516 fim=stop 
+qwen4-35b-a3b m7  OK    13.6s tok=432 fim=stop 
+qwen4-35b-a3b m8  OK    15.4s tok=455 fim=stop 
+qwen4-35b-a3b m9  OK    14.7s tok=412 fim=stop 
+qwen4-35b-a3b l1  OK    21.6s tok=469 fim=stop 
+qwen4-35b-a3b l2  OK    13.3s tok=248 fim=stop 
+qwen4-35b-a3b l3  OK     8.3s tok=159 fim=stop 
+qwen4-35b-a3b l4  OK     5.6s tok=132 fim=stop 
+qwen4-35b-a3b c1  ERR   22.9s tok=569 fim=stop 
+qwen4-35b-a3b c2  OK    41.2s tok=1056 fim=stop 
+qwen4-35b-a3b c3  OK   175.5s tok=4011 fim=stop 
+qwen4-35b-a3b e1  OK     5.6s tok=139 fim=stop 
+qwen4-35b-a3b i1  ERR   20.3s tok=424 fim=stop 
+qwen4-35b-a3b i2  OK     3.7s tok=79 fim=stop 
+qwen4-35b-a3b k1  OK     3.9s tok=60 fim=stop 
+== qwen4-35b-a3b: 18/20 certas, 431 s, 10163 tokens gerados

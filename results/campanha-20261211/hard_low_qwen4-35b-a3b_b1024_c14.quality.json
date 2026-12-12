@@ -1,0 +1,357 @@
+{
+ "label": "qwen4-35b-a3b",
+ "effort": "low",
+ "results": [
+  {
+   "id": "h1",
+   "cat": "matematica",
+   "ok": true,
+   "seconds": 8.0,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 63,
+    "completion_tokens": 174,
+    "total_tokens": 237,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 166
+    },
+    "janas": {
+     "context_used": 238,
+     "context_size": 16384,
+     "input_seconds": 0.8267281000007642,
+     "output_seconds": 7.122208100030548
+    }
+   },
+   "error": "",
+   "content": "RESPOSTA: 63",
+   "reasoning_chars": 391
+  },
+  {
+   "id": "h2",
+   "cat": "matematica",
+   "ok": true,
+   "seconds": 10.8,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 60,
+    "completion_tokens": 384,
+    "total_tokens": 444,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 64
+    },
+    "janas": {
+     "context_used": 445,
+     "context_size": 16384,
+     "input_seconds": 0.5924254000201472,
+     "output_seconds": 10.1435249999995
+    }
+   },
+   "error": "",
+   "content": "## Resolução\n\nO número de zeros finais de $2026!$ é dado pela potência de 5 que o divide (pois há sempre mais fatores 2 do que 5). Pela fórmula de Legendre:\n\n$$\\left\\lfloor \\frac{2026}{5} \\right\\rfloor + \\left\\lfloor \\frac{2026}{25} \\right\\rfloor + \\left\\lfloor \\frac{2026}{125} \\right\\rfloor + \\left\\lfloor \\frac{2026}{625} \\right\\rfloor$$\n\nCalculando cada termo:\n\n- $\\left\\lfloor \\frac{2026}{5} \\right\\rfloor = 405$\n- $\\left\\lfloor \\frac{2026}{25} \\right\\rfloor = 81$\n- $\\left\\lfloor \\frac{2026}{125} \\right\\rfloor = 16$\n- $\\left\\lfloor \\frac{2026}{625} \\right\\rfloor = 3$\n- $\\left\\lfloor \\frac{2026}{3125} \\right\\rfloor = 0$\n\nSomando: $405 + 81 + 16 + 3 = 505$\n\nRESPOSTA: 505",
+   "reasoning_chars": 83
+  },
+  {
+   "id": "h3",
+   "cat": "probabilidade",
+   "ok": true,
+   "seconds": 5.7,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 84,
+    "completion_tokens": 135,
+    "total_tokens": 219,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 123
+    },
+    "janas": {
+     "context_used": 220,
+     "context_size": 16384,
+     "input_seconds": 0.7666217000078177,
+     "output_seconds": 4.864734299990232
+    }
+   },
+   "error": "",
+   "content": "RESPOSTA: 33/221",
+   "reasoning_chars": 170
+  },
+  {
+   "id": "h4",
+   "cat": "probabilidade",
+   "ok": true,
+   "seconds": 16.8,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 69,
+    "completion_tokens": 455,
+    "total_tokens": 524,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 82
+    },
+    "janas": {
+     "context_used": 525,
+     "context_size": 16384,
+     "input_seconds": 0.6554638000161503,
+     "output_seconds": 16.04523970000446
+    }
+   },
+   "error": "",
+   "content": "## Resolução\n\nEste é o clássico problema do **coletor de cupons** (*coupon collector's problem*).\n\n**Decompondo em etapas:**\n\nSeja $X_i$ o número de lançamentos necessários para obter a $i$-ésima face nova, depois de já termos visto $i-1$ faces distintas. Nesse momento, a probabilidade de sair uma face nova em cada lançamento é\n\n$$p_i = \\frac{6-(i-1)}{6}$$\n\nComo $X_i$ segue uma distribuição geométrica com parâmetro $p_i$:\n\n$$E[X_i] = \\frac{1}{p_i} = \\frac{6}{7-i}$$\n\n**Somando (linearidade da expectativa):**\n\n$$E[X] = \\sum_{i=1}^{6} \\frac{6}{7-i} = 6\\left(\\frac{1}{6}+\\frac{1}{5}+\\frac{1}{4}+\\frac{1}{3}+\\frac{1}{2}+1\\right) = 6\\sum_{k=1}^{6}\\frac{1}{k}$$\n\n$$E[X] = 6 \\cdot H_6 = 6 \\cdot \\frac{49}{20} = \\frac{147}{10}$$\n\n**Verificação numérica:** $6 \\cdot (1 + 0{,}5 + 0{,}3333 + 0{,}25 + 0{,}2 + 0{,}1667) = 6 \\cdot 2{,}45 = 14{,}7$\n\nRESPOSTA: 14.7",
+   "reasoning_chars": 118
+  },
+  {
+   "id": "h5",
+   "cat": "matematica",
+   "ok": true,
+   "seconds": 9.1,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 57,
+    "completion_tokens": 251,
+    "total_tokens": 308,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 92
+    },
+    "janas": {
+     "context_used": 309,
+     "context_size": 16384,
+     "input_seconds": 0.5631525999924634,
+     "output_seconds": 8.382571899965114
+    }
+   },
+   "error": "",
+   "content": "Para 1000 = 2³ · 5³, o fator crítico é o 5. O expoente de 5 em n! é ⌊n/5⌋ + ⌊n/25⌋ + ...\n\n- 10!: ⌊10/5⌋ = 2 → apenas 5²\n- 15!: ⌊15/5⌋ = 3 → 5³ (e há Factors de 2 em abundância)\n\nLogo 15! = 1 307 674 368 000, que é divisível por 1000.\n\nRESPOSTA: 15",
+   "reasoning_chars": 144
+  },
+  {
+   "id": "h6",
+   "cat": "matematica",
+   "ok": true,
+   "seconds": 14.9,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 115,
+    "completion_tokens": 504,
+    "total_tokens": 619,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 275
+    },
+    "janas": {
+     "context_used": 620,
+     "context_size": 16384,
+     "input_seconds": 0.9547971999636502,
+     "output_seconds": 13.820109400046931
+    }
+   },
+   "error": "",
+   "content": "**Resolução**\n\nDas equações:\n- (1) x + y + z = 6\n- (2) x − y + 2z = 5\n- (3) 2x + y − z = 1\n\n(1) + (2): 2x + 3z = 11\nDe (1): y = 6 − x − z. Substituindo em (3): 2x + 6 − x − z − z = 1 → x − 2z = −5 → x = 2z − 5.\n\nSubstituindo: 2(2z − 5) + 3z = 11 → 7z = 21 → **z = 3**, logo x = 1 e y = 6 − 1 − 3 = 2.\n\nVerificação: 1+2+3 = 6 ✓; 1−2+6 = 5 ✓; 2+2−3 = 1 ✓\n\nRESPOSTA: 123",
+   "reasoning_chars": 414
+  },
+  {
+   "id": "h7",
+   "cat": "matematica",
+   "ok": true,
+   "seconds": 5.1,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 70,
+    "completion_tokens": 140,
+    "total_tokens": 210,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 132
+    },
+    "janas": {
+     "context_used": 211,
+     "context_size": 16384,
+     "input_seconds": 0.6433767999988049,
+     "output_seconds": 4.3715853999965475
+    }
+   },
+   "error": "",
+   "content": "RESPOSTA: 29",
+   "reasoning_chars": 162
+  },
+  {
+   "id": "h8",
+   "cat": "matematica",
+   "ok": true,
+   "seconds": 13.0,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 68,
+    "completion_tokens": 414,
+    "total_tokens": 482,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 124
+    },
+    "janas": {
+     "context_used": 483,
+     "context_size": 16384,
+     "input_seconds": 0.6394101999903796,
+     "output_seconds": 12.220719800025108
+    }
+   },
+   "error": "",
+   "content": "## Solução\n\nSeja $a_n$ o número de maneiras de subir uma escada de $n$ degraus. O último passo pode ser de 1, 2 ou 3 degraus, logo:\n\n$$a_n = a_{n-1} + a_{n-2} + a_{n-3}$$\n\ncom condições iniciais:\n- $a_1 = 1$\n- $a_2 = 2$ (1+1 ou 2)\n- $a_3 = 4$ (1+1+1, 1+2, 2+1, 3)\n\nCalculando sucessivamente:\n\n| $n$ | $a_n$ |\n|---|---|\n| 1 | 1 |\n| 2 | 2 |\n| 3 | 4 |\n| 4 | 7 |\n| 5 | 13 |\n| 6 | 24 |\n| 7 | 44 |\n| 8 | 81 |\n| 9 | 149 |\n| 10 | 274 |\n| 11 | 504 |\n| 12 | 927 |\n\nPortanto, há 927 maneiras.\n\nRESPOSTA: 927",
+   "reasoning_chars": 156
+  },
+  {
+   "id": "h9",
+   "cat": "matematica",
+   "ok": true,
+   "seconds": 6.1,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 65,
+    "completion_tokens": 170,
+    "total_tokens": 235,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 47
+    },
+    "janas": {
+     "context_used": 236,
+     "context_size": 16384,
+     "input_seconds": 0.676067200001853,
+     "output_seconds": 5.272214700031327
+    }
+   },
+   "error": "",
+   "content": "## Resolução\n\n**Fórmula de Heron:**\n\nSemiperímetro:\n$$s = \\frac{7+8+9}{2} = 12$$\n\nÁrea:\n$$A = \\sqrt{s(s-a)(s-b)(s-c)} = \\sqrt{12 \\cdot 5 \\cdot 4 \\cdot 3}$$\n\n$$A = \\sqrt{720} = 12\\sqrt{5} \\approx 26{,}8328...$$\n\nRESPOSTA: 26,83",
+   "reasoning_chars": 70
+  },
+  {
+   "id": "h10",
+   "cat": "probabilidade",
+   "ok": true,
+   "seconds": 16.4,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 100,
+    "completion_tokens": 386,
+    "total_tokens": 486,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 187
+    },
+    "janas": {
+     "context_used": 487,
+     "context_size": 16384,
+     "input_seconds": 0.8817829000035999,
+     "output_seconds": 15.440803700010292
+    }
+   },
+   "error": "",
+   "content": "## Resolução\n\nCada filho tem 2 × 7 = 14 possibilidades (sexo × dia), logo o espaço amostral tem 14 × 14 = 196 casos igualmente prováveis.\n\n**Evento A (pelo menos um menino nascido numa terça):**\nCasos em que nenhum filho é \"menino de terça\": 13 × 13 = 169.\nPortanto |A| = 196 − 169 = **27**.\n\n**Evento B = A ∩ (dois meninos):**\nDois meninos: 7 × 7 = 49 casos; dos quais nenhum de terça: 6 × 6 = 36.\nLogo |B| = 49 − 36 = **13**.\n\n$$P = \\frac{13}{27}$$\n\nRESPOSTA: 13/27",
+   "reasoning_chars": 529
+  },
+  {
+   "id": "h11",
+   "cat": "logica",
+   "ok": true,
+   "seconds": 10.3,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 117,
+    "completion_tokens": 211,
+    "total_tokens": 328,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 204
+    },
+    "janas": {
+     "context_used": 329,
+     "context_size": 16384,
+     "input_seconds": 0.976302700015367,
+     "output_seconds": 9.194287700018322
+    }
+   },
+   "error": "",
+   "content": "RESPOSTA: PCP",
+   "reasoning_chars": 718
+  },
+  {
+   "id": "c4",
+   "cat": "codigo",
+   "ok": true,
+   "seconds": 62.5,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 89,
+    "completion_tokens": 1743,
+    "total_tokens": 1832,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 127
+    },
+    "janas": {
+     "context_used": 1833,
+     "context_size": 16384,
+     "input_seconds": 0.8338880999945104,
+     "output_seconds": 61.56249319999188
+    }
+   },
+   "error": "",
+   "content": "```python\n\"\"\"Calculadora de expressoes aritmeticas.\n\nSuporta: numeros (inteiros e decimais), +, -, *, /, parenteses e\nmenos unario. Precedencia e associatividade a esquerda sao respeitadas.\n\nNao usa eval/exec: a expressao e convertida em tokens e avaliada por um\nparser recursivo (descendente).\n\"\"\"\n\nfrom typing import List, Tuple\n\nDIGITOS = set(\"0123456789\")\nOPERADORES = set(\"+-*/()\")\n\n\ndef _tokenize(texto: str) -> List[Tuple[str, str]]:\n    \"\"\"Divide a string em tokens ('NUM', valor) e ('OP', simbolo).\"\"\"\n    tokens: List[Tuple[str, str]] = []\n    i, n = 0, len(texto)\n\n    while i < n:\n        c = texto[i]\n\n        if c.isspace():\n            i += 1\n            continue\n\n        if c.isdigit() or c == \".\":\n            inicio = i\n            ponto = False\n            while i < n and (texto[i].isdigit() or (texto[i] == \".\" and not ponto)):\n                if texto[i] == \".\":\n                    ponto = True\n                i += 1\n            # expoente opcional (ex.: 1.5e-3)\n            if i < n and texto[i] in \"eE\":\n                j = i + 1\n                if j < n and texto[j] in \"+-\":\n                    j += 1\n                if j < n and texto[j].isdigit():\n                    i = j\n                    while i < n and texto[i].isdigit():\n                        i += 1\n            tokens.append((\"NUM\", texto[inicio:i]))\n            continue\n\n        if c in OPERADORES:\n            tokens.append((\"OP\", c))\n            i += 1\n            continue\n\n        raise ValueError(\"Caractere invalido: %r na posicao %d\" % (c, i))\n\n    return tokens\n\n\nclass _Parser:\n    \"\"\"Parser recursivo com as grammaticas:\n\n        expr    := termo (('+' | '-') termo)*\n        termo   := fator (('*' | '/') fator)*\n        fator   := ('+' | '-') fator | atom\n        atom    := NUM | '(' expr ')'\n    \"\"\"\n\n    def __init__(self, tokens: List[Tuple[str, str]]):\n        self.tokens = tokens\n        self.pos = 0\n\n    # --- utilidades -------------------------------------------------\n    def _peek(self) -> Tuple[str, str] | None:\n        return self.tokens[self.pos] if self.pos < len(self.tokens) else None\n\n    def _next(self) -> Tuple[str, str] | None:\n        tok = self._peek()\n        if tok is not None:\n            self.pos += 1\n        return tok\n\n    def _erro(self, msg: str) -> None:\n        tok = self._peek()\n        achado = tok[1] if tok else \"fim da expressao\"\n        raise ValueError(\"%s (proximo token: %s)\" % (msg, achado))\n\n    # --- regras da grammatica ---------------------------------------\n    def parse(self) -> float:\n        if not self.tokens:\n            raise ValueError(\"Expressao vazia\")\n        valor = self.expr()\n        if self._peek() is not None:\n            self._erro(\"Token inesperado\")\n        return valor\n\n    def expr(self) -> float:\n        valor = self.termo()\n        while True:\n            tok = self._peek()\n            if tok is None or tok != (\"OP\", \"+\") and tok != (\"OP\", \"-\"):\n                return valor\n            self._next()\n            if tok[1] == \"+\":\n                valor += self.termo()\n            else:\n                valor -= self.termo()\n\n    def termo(self) -> float:\n        valor = self.fator()\n        while True:\n            tok = self._peek()\n            if tok is None or (tok[1] != \"*\" and tok[1] != \"/\"):\n                return valor\n            self._next()\n            divisor = self.fator()\n            if tok[1] == \"*\":\n                valor *= divisor\n            else:\n                if divisor == 0:\n                    raise ZeroDivisionError(\"Divisao por zero\")\n                valor /= divisor\n\n    def fator(self) -> float:\n        tok = self._peek()\n        if tok == (\"OP\", \"-\"):\n            self._next()\n            return -self.fator()\n        if tok == (\"OP\", \"+\"):\n            self._next()\n            return self.fator()\n        return self.atom()\n\n    def atom(self) -> float:\n        tok = self._next()\n        if tok is None:\n            self._erro(\"Expressao incompleta\")\n        if tok[0] == \"NUM\":\n            try:\n                return float(tok[1])\n            except ValueError:\n                raise ValueError(\"Numero mal formado: %r\" % tok[1])\n        if tok == (\"OP\", \"(\"):\n            valor = self.expr()\n            if self._next() != (\"OP\", \")\"):\n                self._erro(\"Parentese nao fechado\")\n            return valor\n        self._erro(\"Token inesperado\")\n\n\ndef evaluate(expr: str) -> float:\n    \"\"\"Avalia uma expressao aritmetica e devolve o resultado como float.\n\n    Exemplo:\n        >>> evaluate(\"2 + 3 * (4 - 1) / 6 - -1\")\n        2.5\n    \"\"\"\n    if not isinstance(expr, str):\n        raise TypeError(\"expr deve ser uma string\")\n    return _Parser(_tokenize(expr)).parse()\n\n\nif __name__ == \"__main__\":\n    testes = [\n        (\"1+2\", 3.0),\n        (\"2 + 3 * 4\", 14.0),\n        (\"(2 + 3) * 4\", 20.0),\n        (\"-3 + 5\", 2.0),\n        (\"--4\", 4.0),\n        (\"-(2 + 3)\", -5.0),\n        (\"20 / 4 / 5\", 1.0),          # associatividade a esquerda\n        (\"10 - 3 - 2\", 5.0),\n        (\"2 * -3\", -6.0),\n        (\"3.5 * 2\", 7.0),\n        (\"1e2 + 1\", 101.0),\n        (\"2 * (3 + (4 - 1) * 5)\", 32.0),\n        (\"  -  7  \", -7.0),\n    ]\n    for texto, esperado in testes:\n        resultado = evaluate(texto)\n        print(\"%-28s = %-8s (esperado %s)\" % (texto, resultado, esperado))\n\n    for invalida in [\"1 +\", \"(1 + 2\", \"2 $ 3\", \"\", \"5 / 0\"]:\n        try:\n            evaluate(invalida)\n        except Exception as exc:\n            print(\"%-8r -> %s: %s\" % (invalida, type(exc).__name__, exc))\n```",
+   "reasoning_chars": 577
+  },
+  {
+   "id": "c5",
+   "cat": "codigo",
+   "ok": true,
+   "seconds": 19.1,
+   "finish": "stop",
+   "usage": {
+    "prompt_tokens": 97,
+    "completion_tokens": 524,
+    "total_tokens": 621,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 18
+    },
+    "janas": {
+     "context_used": 622,
+     "context_size": 16384,
+     "input_seconds": 0.8966473000109545,
+     "output_seconds": 18.110012400022242
+    }
+   },
+   "error": "",
+   "content": "```python\nfrom collections import deque\n\n\ndef count_islands(grid: list[list[int]]) -> int:\n    \"\"\"Conta ilhas de 1s numa matriz, usando vizinhança de von Neumann\n    (apenas horizontal e vertical).\n\n    Implementação iterativa (BFS), portanto segura para matrizes grandes\n    (até 50x50 e bem além), sem risco de estourar o limite de recursão.\n    Linhas podem ter comprimentos diferentes e a matriz pode conter\n    valores distintos de 1 (tratados como verdadeira).\n    \"\"\"\n    if not grid:\n        return 0\n\n    rows = len(grid)\n    visited = [[False] * len(row) for row in grid]\n    count = 0\n\n    for r in range(rows):\n        for c in range(len(grid[r])):\n            if grid[r][c] != 1 or visited[r][c]:\n                continue\n\n            # Nova ilha encontrada: percorre-a inteira via BFS.\n            count += 1\n            visited[r][c] = True\n            queue = deque([(r, c)])\n\n            while queue:\n                cr, cc = queue.popleft()\n                for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n                    nr, nc = cr + dr, cc + dc\n                    if (\n                        0 <= nr < rows\n                        and 0 <= nc < len(grid[nr])\n                        and not visited[nr][nc]\n                        and grid[nr][nc] == 1\n                    ):\n                        visited[nr][nc] = True\n                        queue.append((nr, nc))\n\n    return count\n\n\nif __name__ == \"__main__\":\n    exemplo = [\n        [1, 1, 0, 0, 0],\n        [1, 0, 0, 1, 1],\n        [0, 0, 0, 0, 0],\n        [1, 0, 1, 0, 1],\n    ]\n    print(count_islands(exemplo))   # 5\n    print(count_islands([]))        # 0\n    print(count_islands([[0, 0]]))  # 0\n```",
+   "reasoning_chars": 86
+  }
+ ]
+}

@@ -43,7 +43,7 @@ O benchmark padrão é o Qwen3-4B Q4_K_M, uma primeira verificação menor (cerc
 
 O script configura `JANAS_MODELS` para `D:\Janas LLM\models` e grava o relatório em `results/`. Se o modelo não estiver instalado, o Janas poderá pedir confirmação para baixá-lo. O benchmark testa as configurações disponíveis e ajusta o perfil da máquina; deixe o PC ocioso e feche overlays antes de medir.
 
-O script passa `--reserve 8`, deixando 8 GiB fora do orçamento do cache de especialistas para o Windows e os demais programas. Essa reserva dimensiona o cache do Janas; não é um limite rígido de memória imposto pelo Windows. Evite executar outros programas pesados durante os testes.
+O script passa `--reserve 6`, deixando 6 GiB fora do orçamento do cache de especialistas para o Windows e os demais programas. Essa reserva dimensiona o cache do Janas; não é um limite rígido de memória imposto pelo Windows. Evite executar outros programas pesados durante os testes.
 
 Para abrir o chat com a mesma reserva:
 
@@ -63,7 +63,7 @@ Se o TUI mostrar símbolos corrompidos ou linhas rolando no terminal integrado d
 wt.exe -w new -d "D:\Janas LLM" cmd.exe /k "D:\Janas LLM\scripts\run-chat-window.cmd"
 ```
 
-Esse lançador usa UTF-8 apenas na nova janela e inicia o Qwen3.6-35B-A3B com a GPU (padrão desde 03/12/2026) e a reserva de 8 GiB. Para só a CPU, descomente `set "JANAS_GPU=0"` no `run-chat-window.cmd`.
+Esse lançador usa UTF-8 apenas na nova janela e inicia o Qwen3.6-35B-A3B com a GPU (padrão desde 03/12/2026) e a reserva de 6 GiB. Para só a CPU, descomente `set "JANAS_GPU=0"` no `run-chat-window.cmd`.
 
 Para baixar o Qwen3-Next-80B-A3B convertido (cerca de 49,4 GB) para o NVMe, execute em PowerShell na pasta `D:\Janas LLM`:
 
@@ -79,7 +79,7 @@ O download é verificado por SHA-256. Depois, para usar a página web com o 80B 
 
 No `run-chat-web.ps1` o nome do 80B termina em `-q` de propósito: ele seleciona o arquivo do modelo (`qwen3-next-80b-a3b-q4km.jns`) e não o bloco de predição MTP que fica ao lado (`qwen3-next-80b-a3b-mtp-q4k.jns`). O janas-server carrega esse bloco sozinho, o que acelera a geração.
 
-**Os dois modelos grandes foram testados e funcionam neste PC: Qwen3.6-35B-A3B e Qwen3-Next-80B-A3B.** O contexto padrão do `run-chat-web.ps1` é 65.536 tokens; use `-Context 8192` (ou 4096/16384) para reduzi-lo.
+**Os dois modelos grandes foram testados e funcionam neste PC: Qwen3.6-35B-A3B e Qwen3-Next-80B-A3B.** Desde 11/12/2026 o script também abre o Qwen4-35B-A3B: `-Model qwen4-35b-a3b-gsq` (GSQ-RCO de 3,25 bits, o melhor em raciocínio nos testes, cabe inteiro na RAM) e `-Model qwen4-35b-a3b-q4` (Q4_K_M). Baixe-os com `janas-get qwen4-35b-a3b-gsq` e `janas-get qwen4-35b-a3b`. O Qwen4 é ~3x mais lento por token (o Janas ainda não o roda inteiro na GPU dedicada); para limitar o raciocínio quando o cliente não diz (o Cline não diz), use `-ReasoningBudget 4096`. Medições e comparação de qualidade: `results\campanha-20261211\REPORT.md`. O contexto padrão do `run-chat-web.ps1` é 65.536 tokens; use `-Context 8192` (ou 4096/16384) para reduzi-lo.
 
 Desde 03/12/2026 o `run-chat-web.ps1` usa a RTX 5070 **por padrão**: com a GPU, o 35B lê prompts e gera respostas **cerca de 2 a 2,5 vezes mais rápido** neste PC (veja "GPU e limitações"). Para forçar só a CPU (`--no-gpu`), passe `-CpuOnly` (ou `-Gpu:$false`). O `-Gpu` continua aceito, mas não muda nada:
 
@@ -90,7 +90,7 @@ Desde 03/12/2026 o `run-chat-web.ps1` usa a RTX 5070 **por padrão**: com a GPU,
 
 ### Cache de especialistas (`-Cache`)
 
-Por padrão, o janas-server escolhe sozinho o tamanho do cache de especialistas, a parte do modelo mantida na RAM, pela memória livre **no momento em que inicia**, deixando 8 GiB (`--reserve 8`) para os outros programas. Com o VS Code, o navegador e o Chromium abertos, ele pode escolher pouco: já foi visto "expert cache 1.0 GiB" no 80B, e então quase todo especialista é lido do SSD a cada token. O tamanho escolhido aparece na descrição do modelo, no início do servidor.
+Por padrão, o janas-server escolhe sozinho o tamanho do cache de especialistas, a parte do modelo mantida na RAM, pela memória livre **no momento em que inicia**, deixando 6 GiB (`--reserve 6`) para os outros programas. Com o VS Code, o navegador e o Chromium abertos, ele pode escolher pouco: já foi visto "expert cache 1.0 GiB" no 80B, e então quase todo especialista é lido do SSD a cada token. O tamanho escolhido aparece na descrição do modelo, no início do servidor.
 
 Para fixar o tamanho:
 
@@ -112,7 +112,7 @@ O modelo roda na GPU, na CPU, na RAM e no SSD, com os pesos em três níveis. To
 
 O chat pula a calibração automática por padrão para começar diretamente; passe `-Tune` para solicitar essa medição explicitamente.
 
-Use esses wrappers para iniciar benchmark ou chat: executar os binários diretamente não aplica a reserva de 8 GiB.
+Use esses wrappers para iniciar benchmark ou chat: executar os binários diretamente não aplica a reserva de 6 GiB.
 
 Se o TUI do terminal integrado repetir linhas ou exibir caracteres corrompidos, use a página de chat local em vez do desenho de terminal:
 
@@ -120,7 +120,7 @@ Se o TUI do terminal integrado repetir linhas ou exibir caracteres corrompidos, 
 .\scripts\run-chat-web.ps1
 ```
 
-Abra `http://127.0.0.1:8080/test`. O servidor escuta apenas neste PC, reserva 8 GiB, não salva conversas (`--no-store`) e não inicia ferramentas MCP. Seleciona a GPU discreta, que executa o modelo; com `-CpuOnly`, usa só a CPU. Em `Settings`, selecione `off` em `Reasoning` para respostas diretas. Para encerrar, pressione Ctrl+C no terminal onde o servidor está rodando.
+Abra `http://127.0.0.1:8080/test`. O servidor escuta apenas neste PC, reserva 6 GiB, não salva conversas (`--no-store`) e não inicia ferramentas MCP. Seleciona a GPU discreta, que executa o modelo; com `-CpuOnly`, usa só a CPU. Em `Settings`, selecione `off` em `Reasoning` para respostas diretas. Para encerrar, pressione Ctrl+C no terminal onde o servidor está rodando.
 
 Para uma comparação explicitamente sem GPU:
 
